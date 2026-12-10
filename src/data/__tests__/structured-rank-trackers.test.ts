@@ -787,4 +787,56 @@ describe("P35 structured rank requirements", () => {
     })
     expect(shortVeteran.status).toBe("unmet")
   })
+
+  it("FearNoPeer: PowerUser meets the upload ladder and Archivist the seed ladder", () => {
+    const power = evaluate("fearnopeer", "PowerUser", {
+      accountAgeDays: 30,
+      uploadedBytes: 1 * TiB,
+      accountRatio: 0.8,
+    })
+    expect(power.status).toBe("met")
+
+    const archivist = evaluate("fearnopeer", "Archivist", {
+      accountAgeDays: 90,
+      seedSizeBytes: 20 * TiB,
+      accountRatio: 0.8,
+      averageSeedTimeSeconds: 90 * DAY,
+    })
+    expect(archivist.status).toBe("met")
+
+    const shortVeteran = evaluate("fearnopeer", "Veteran", {
+      accountAgeDays: 365,
+      uploadedBytes: 99 * TiB,
+      accountRatio: 0.8,
+      seedSizeBytes: 5 * TiB,
+      averageSeedTimeSeconds: 30 * DAY,
+    })
+    expect(shortVeteran.status).toBe("unmet")
+  })
+
+  it("Luminarr: Member and Seeder meet their thresholds", () => {
+    const member = evaluate("luminarr", "Member", {
+      accountAgeDays: 14,
+      uploadedBytes: 50 * GiB,
+      accountRatio: 0.6,
+    })
+    expect(member.status).toBe("met")
+
+    const seeder = evaluate("luminarr", "Seeder", {
+      accountAgeDays: 30,
+      accountRatio: 1,
+      seedSizeBytes: 2 * TiB,
+      averageSeedTimeSeconds: 30 * DAY,
+    })
+    expect(seeder.status).toBe("met")
+
+    const shortElite = evaluate("luminarr", "Elite", {
+      accountAgeDays: 90,
+      uploadedBytes: 5 * TiB,
+      accountRatio: 1.9,
+      averageSeedTimeSeconds: 30 * DAY,
+      uploads: 25,
+    })
+    expect(shortElite.status).toBe("unmet")
+  })
 })

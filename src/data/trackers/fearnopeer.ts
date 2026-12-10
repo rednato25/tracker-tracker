@@ -2,6 +2,9 @@
 
 import type { TrackerRegistryEntry } from "@/data/tracker-registry"
 
+const TiB = 1024 ** 4
+const DAY = 86_400
+
 export const fearnopeer: TrackerRegistryEntry = {
   // ── Identity ────────────────────────────────────────────────────────
   slug: "fearnopeer",
@@ -39,6 +42,22 @@ export const fearnopeer: TrackerRegistryEntry = {
   statusPageUrl: "",
 
   // ── Community ───────────────────────────────────────────────────────
+  // The class list was already in the registry; this structures it without a
+  // fresh site read.
+  rankProgression: "automatic",
+  rankRequirementsSource: {
+    url: null,
+    title: "FearNoPeer class list already in the registry",
+    accessedAt: null,
+    sourceLastModified: null,
+    verification: "unresolved",
+    note:
+      "Structured from the registry's existing class text; the site page was not re-read for this change.",
+  },
+  rankUnresolved: [
+    "The class list was not re-read from the site; thresholds come from the registry text.",
+    "Donation and staff classes are outside the earned ladder.",
+  ],
   userClasses: [
     // Dynamic. Upload-based
     {
@@ -46,46 +65,128 @@ export const fearnopeer: TrackerRegistryEntry = {
       requirements: "Ratio below 0.8 — download, request, chat, and forum privileges revoked",
       outsideLadder: "below",
     },
-    { name: "User", requirements: "Ratio ≥ 0.8. 7 download slots" },
+    {
+      name: "User",
+      requirements: "Ratio ≥ 0.8. 7 download slots",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "fnp-user-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.8, scope: "account", label: "Ratio at least 0.8" },
+        ],
+      },
+    },
     {
       name: "PowerUser",
       requirements: "Upload ≥ 1 TiB, ratio ≥ 0.8, age ≥ 1 month. 13 download slots, invite sending",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "fnp-power-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 1 * TiB, scope: "account", label: "At least 1 TiB uploaded" },
+          { kind: "numeric", id: "fnp-power-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.8, scope: "account", label: "Ratio at least 0.8" },
+          { kind: "numeric", id: "fnp-power-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 30, scope: "account", label: "At least 1 month registered" },
+        ],
+      },
     },
     {
       name: "SuperUser",
       requirements:
         "Upload ≥ 5 TiB, ratio ≥ 0.8, age ≥ 2 months. 17 download slots, torrent mod bypass",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "fnp-super-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 5 * TiB, scope: "account", label: "At least 5 TiB uploaded" },
+          { kind: "numeric", id: "fnp-super-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.8, scope: "account", label: "Ratio at least 0.8" },
+          { kind: "numeric", id: "fnp-super-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 60, scope: "account", label: "At least 2 months registered" },
+        ],
+      },
     },
     {
       name: "ExtremeUser",
       requirements:
         "Upload ≥ 20 TiB, ratio ≥ 0.8, age ≥ 3 months, seed size ≥ 1.5 TiB, 5+ uploads. 25 download slots",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "fnp-extreme-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 20 * TiB, scope: "account", label: "At least 20 TiB uploaded" },
+          { kind: "numeric", id: "fnp-extreme-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.8, scope: "account", label: "Ratio at least 0.8" },
+          { kind: "numeric", id: "fnp-extreme-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 90, scope: "account", label: "At least 3 months registered" },
+          { kind: "numeric", id: "fnp-extreme-size", metric: "seedSizeBytes", comparison: "gte", requiredValue: 1.5 * TiB, scope: "account", label: "Seed size at least 1.5 TiB" },
+          { kind: "numeric", id: "fnp-extreme-uploads", metric: "uploads", comparison: "gte", requiredValue: 5, scope: "account", label: "At least 5 uploads" },
+        ],
+      },
     },
     {
       name: "InsaneUser",
       requirements:
         "Upload ≥ 50 TiB, ratio ≥ 0.8, age ≥ 6 months, seed size ≥ 1.5 TiB, 5+ uploads. 30 download slots",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "fnp-insane-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 50 * TiB, scope: "account", label: "At least 50 TiB uploaded" },
+          { kind: "numeric", id: "fnp-insane-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.8, scope: "account", label: "Ratio at least 0.8" },
+          { kind: "numeric", id: "fnp-insane-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 180, scope: "account", label: "At least 6 months registered" },
+          { kind: "numeric", id: "fnp-insane-size", metric: "seedSizeBytes", comparison: "gte", requiredValue: 1.5 * TiB, scope: "account", label: "Seed size at least 1.5 TiB" },
+          { kind: "numeric", id: "fnp-insane-uploads", metric: "uploads", comparison: "gte", requiredValue: 5, scope: "account", label: "At least 5 uploads" },
+        ],
+      },
     },
     {
       name: "Veteran",
       requirements:
         "Upload ≥ 100 TiB, ratio ≥ 0.8, age ≥ 1 year, seed size ≥ 5 TiB, avg seedtime ≥ 30 days. 70 download slots, freeleech, H&R immune",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "fnp-veteran-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 100 * TiB, scope: "account", label: "At least 100 TiB uploaded" },
+          { kind: "numeric", id: "fnp-veteran-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.8, scope: "account", label: "Ratio at least 0.8" },
+          { kind: "numeric", id: "fnp-veteran-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 365, scope: "account", label: "At least 1 year registered" },
+          { kind: "numeric", id: "fnp-veteran-size", metric: "seedSizeBytes", comparison: "gte", requiredValue: 5 * TiB, scope: "account", label: "Seed size at least 5 TiB" },
+          { kind: "numeric", id: "fnp-veteran-seedtime", metric: "averageSeedTimeSeconds", comparison: "gte", requiredValue: 30 * DAY, scope: "account", label: "Average seed time at least 30 days" },
+        ],
+      },
     },
     // Dynamic. Seed-based
     {
       name: "Seeder",
       requirements:
         "Seed size ≥ 16 TiB, ratio ≥ 0.8, age ≥ 2 months, avg seedtime ≥ 30 days. 70 download slots, H&R immune",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "fnp-seeder-size", metric: "seedSizeBytes", comparison: "gte", requiredValue: 16 * TiB, scope: "account", label: "Seed size at least 16 TiB" },
+          { kind: "numeric", id: "fnp-seeder-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.8, scope: "account", label: "Ratio at least 0.8" },
+          { kind: "numeric", id: "fnp-seeder-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 60, scope: "account", label: "At least 2 months registered" },
+          { kind: "numeric", id: "fnp-seeder-seedtime", metric: "averageSeedTimeSeconds", comparison: "gte", requiredValue: 30 * DAY, scope: "account", label: "Average seed time at least 30 days" },
+        ],
+      },
     },
     {
       name: "Curator",
       requirements:
         "Seed size ≥ 16 TiB, ratio ≥ 0.8, age ≥ 2 months, avg seedtime ≥ 60 days. 70 download slots, H&R immune",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "fnp-curator-size", metric: "seedSizeBytes", comparison: "gte", requiredValue: 16 * TiB, scope: "account", label: "Seed size at least 16 TiB" },
+          { kind: "numeric", id: "fnp-curator-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.8, scope: "account", label: "Ratio at least 0.8" },
+          { kind: "numeric", id: "fnp-curator-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 60, scope: "account", label: "At least 2 months registered" },
+          { kind: "numeric", id: "fnp-curator-seedtime", metric: "averageSeedTimeSeconds", comparison: "gte", requiredValue: 60 * DAY, scope: "account", label: "Average seed time at least 60 days" },
+        ],
+      },
     },
     {
       name: "Archivist",
       requirements:
         "Seed size ≥ 20 TiB, ratio ≥ 0.8, age ≥ 3 months, avg seedtime ≥ 90 days. 75 download slots, freeleech, 2x upload, H&R immune",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "fnp-archivist-size", metric: "seedSizeBytes", comparison: "gte", requiredValue: 20 * TiB, scope: "account", label: "Seed size at least 20 TiB" },
+          { kind: "numeric", id: "fnp-archivist-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.8, scope: "account", label: "Ratio at least 0.8" },
+          { kind: "numeric", id: "fnp-archivist-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 90, scope: "account", label: "At least 3 months registered" },
+          { kind: "numeric", id: "fnp-archivist-seedtime", metric: "averageSeedTimeSeconds", comparison: "gte", requiredValue: 90 * DAY, scope: "account", label: "Average seed time at least 90 days" },
+        ],
+      },
     },
     // Donation classes
     {

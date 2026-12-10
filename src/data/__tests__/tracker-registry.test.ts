@@ -510,4 +510,24 @@ describe("TorrentLeech ladder", () => {
       "VIP",
     ])
   })
+
+  it("records the public Hit and Run route and the wiki class seed times", () => {
+    const tl = getTrackerBySlug("torrentleech")
+    expect(tl?.rules?.requiredTorrentRatio).toBe(1)
+    expect(tl?.rules?.seedTimeHours).toBe(240)
+    expect(tl?.rules?.satisfactionMode).toBe("any")
+    expect(tl?.rules?.hnrBanLimit).toBe(50)
+    expect(tl?.rules?.fullRulesMarkdown?.join(" ")).toContain("Registered 10 days")
+  })
+})
+
+describe("MyAnonaMouse rules", () => {
+  it("keeps the global ratio and the 72-hour seed window explicit", () => {
+    const mam = getTrackerBySlug("myanonamouse")
+    expect(mam?.rules?.requiredAccountRatio).toBe(1)
+    expect(mam?.rules?.requiredTorrentRatio).toBe(0)
+    expect(mam?.rules?.seedTimeHours).toBe(72)
+    expect(mam?.rules?.fulfillmentPeriodHours).toBe(720)
+    expect(mam?.rules?.fullRulesMarkdown?.join(" ")).toContain("72 hours within 30 days")
+  })
 })

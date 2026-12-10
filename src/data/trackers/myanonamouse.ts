@@ -103,11 +103,34 @@ export const myanonamouse: TrackerRegistryEntry = {
   notableMembers: [],
 
   // ── Rules ───────────────────────────────────────────────────────────
+  // Public rules.php, read 2026-12-10.
   rules: {
+    requiredAccountRatio: 1.0,
+    requiredTorrentRatio: 0,
     minimumRatio: 1.0,
     seedTimeHours: 72,
     loginIntervalDays: 120,
     fulfillmentPeriodHours: 720,
+    fullRulesMarkdown: [
+      "## Ratio and seeding",
+      "",
+      "- Keep a global ratio of at least 1.0.",
+      "- Seed every downloaded torrent for 72 hours within 30 days. The clock starts after the download completes and need not be continuous.",
+      "- Partials are not allowed: download the whole torrent even if you only want one file. A partial torrent is treated as unsatisfied.",
+      "- Unsatisfied limits: New Members 20, User 50, Power User 100, VIP 150, above VIP 200. Going over blocks downloads for up to 24 hours after a slot frees up.",
+      "",
+      "## Accounts and automation",
+      "",
+      "- One account per person and per IP address. Members sharing an IP must share an account.",
+      "- Seedboxes and VPNs must be reported to staff. The VPN must not be browser-only, must keep a semi-stable IP, and TOR is forbidden.",
+      "- Do not automate or scrape any site function except the documented API. Do not share login credentials.",
+      "- Park your account if you will be away; inactive accounts are disabled.",
+      "",
+      "## Community",
+      "",
+      "- English only in public chat, forums, comments and IRC.",
+      "- No offensive language or hate speech, no invite trading or selling, and no requests for Karma, invites or torrents outside the proper page.",
+    ],
   },
 
   // ── Status ──────────────────────────────────────────────────────────

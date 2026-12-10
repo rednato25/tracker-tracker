@@ -49,6 +49,7 @@ export const torrentleech: TrackerRegistryEntry = {
   rankUnresolved: [
     "Seeding-time, points bonuses and VIP/staff appointment are not promotion thresholds for the structured next-rank goal.",
     "GB/TB text without a stated unit basis is read as the larger binary GiB/TiB value.",
+    "The site only counts seeding time on fully downloaded torrents; a partial download of 10% or more must be seeded back to 1:1. The app's per-torrent seed-time route cannot see the downloaded percentage.",
   ],
   userClasses: [
     { name: "Registered", requirements: "Default class. Seed time 10 days" },
@@ -115,10 +116,12 @@ export const torrentleech: TrackerRegistryEntry = {
   notableMembers: [],
 
   // ── Rules ───────────────────────────────────────────────────────────
+  // wiki.torrentleech.org/doku.php/hnr and /user_classes, read 2026-12-10.
   rules: {
     // wiki.torrentleech.org/doku.php/hnr gives two routes. Seed a torrent to at
     // least 1:1, or seed it for your class's minimum time. Hence `any`.
     // Freeleech is not exempt from either.
+    requiredTorrentRatio: 1.0,
     minimumRatio: 1.0,
     // Account floor from TL's ratio warning: below 0.40 gets a 5-day ban warning.
     requiredAccountRatio: 0.4,
@@ -127,7 +130,27 @@ export const torrentleech: TrackerRegistryEntry = {
     // is the safe direction to be wrong in.
     seedTimeHours: 240,
     satisfactionMode: "any",
+    // 50 active Hit and Runs held for more than 5 consecutive days trigger a
+    // warning; three warnings can disable the account.
+    hnrBanLimit: 50,
     loginIntervalDays: 120,
+    fullRulesMarkdown: [
+      "## Hit and Run",
+      "",
+      "- Every torrent you download, freeleech included, must be seeded to at least 1:1 or for your class's minimum seeding time in total.",
+      "- Only fully downloaded torrents accrue seeding time. A partial download of 10% or more must be seeded back to 1:1.",
+      "- Minimum seeding time by class: Registered 10 days, Power User 8 days, Super User 7 days, Extreme User 6 days, TL God 4 days, VIP none. The app uses 10 days because it cannot read your class.",
+      "- 50 active Hit and Runs held for more than 5 consecutive days trigger a warning. Three warnings can disable the account; a warning clears after one month of good behaviour.",
+      "",
+      "## Ratio and classes",
+      "",
+      "- Power User: 2 weeks registered, more than 200 GB uploaded, ratio above 1.1.",
+      "- Super User: 12 weeks registered, more than 1 TB uploaded, ratio above 2.0.",
+      "- Extreme User: 24 weeks registered, more than 10 TB uploaded, ratio above 5.0.",
+      "- TL God: 52 weeks registered, more than 50 TB uploaded, ratio above 8.0.",
+      "- Promotion is automatic when every condition is met; dropping below the class ratio demotes.",
+      "- The wiki writes GB/TB without saying binary or decimal. The app reads them as the larger binary GiB/TiB, so progress is never overstated.",
+    ],
   },
 
   // ── Status ──────────────────────────────────────────────────────────

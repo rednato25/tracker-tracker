@@ -2,6 +2,9 @@
 
 import type { TrackerRegistryEntry } from "@/data/tracker-registry"
 
+const GiB = 1024 ** 3
+const TiB = 1024 ** 4
+
 export const animebytes: TrackerRegistryEntry = {
   // ── Identity ────────────────────────────────────────────────────────
   slug: "animebytes",
@@ -30,6 +33,22 @@ export const animebytes: TrackerRegistryEntry = {
   statusPageUrl: "https://status.animebytes.tv/",
 
   // ── Community ───────────────────────────────────────────────────────
+  // The class list was already in the registry; this structures it without a
+  // fresh site read. User stays text-only because of the non-freeleech snatch.
+  rankProgression: "automatic",
+  rankRequirementsSource: {
+    url: null,
+    title: "AnimeBytes class list already in the registry",
+    accessedAt: null,
+    sourceLastModified: null,
+    verification: "unresolved",
+    note:
+      "Structured from the registry's existing class text; the site page was not re-read for this change. One week is read as 7 days and one month as 30 days.",
+  },
+  rankUnresolved: [
+    "User needs one non-freeleech snatch; the app cannot tell freeleech snatches apart, so User stays text-only.",
+    "The class list was not re-read from the site; thresholds come from the registry text.",
+  ],
   userClasses: [
     {
       name: "Aka-chan",
@@ -48,6 +67,15 @@ export const animebytes: TrackerRegistryEntry = {
     {
       name: "Power User",
       requirements: "2 weeks, 10 uploads, 25 GB up, ratio ≥ 0.7",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "ab-power-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 14, scope: "account", label: "At least 2 weeks registered" },
+          { kind: "numeric", id: "ab-power-uploads", metric: "uploads", comparison: "gte", requiredValue: 10, scope: "account", label: "At least 10 uploads" },
+          { kind: "numeric", id: "ab-power-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 25 * GiB, scope: "account", label: "At least 25 GiB uploaded" },
+          { kind: "numeric", id: "ab-power-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.7, scope: "account", label: "Ratio at least 0.7" },
+        ],
+      },
       perks: [
         { type: "invite", label: "Power User and Invites forums, receive invites" },
         { type: "custom", label: "Exempt from inactivity pruning" },
@@ -58,6 +86,15 @@ export const animebytes: TrackerRegistryEntry = {
     {
       name: "Elite",
       requirements: "1 month, 50 uploads, 100 GB up, ratio ≥ 0.8",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "ab-elite-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 30, scope: "account", label: "At least 1 month registered" },
+          { kind: "numeric", id: "ab-elite-uploads", metric: "uploads", comparison: "gte", requiredValue: 50, scope: "account", label: "At least 50 uploads" },
+          { kind: "numeric", id: "ab-elite-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 100 * GiB, scope: "account", label: "At least 100 GiB uploaded" },
+          { kind: "numeric", id: "ab-elite-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.8, scope: "account", label: "Ratio at least 0.8" },
+        ],
+      },
       perks: [
         { type: "custom", label: "Elite forum, #elite" },
         { type: "custom", label: "Edit music group info" },
@@ -66,6 +103,15 @@ export const animebytes: TrackerRegistryEntry = {
     {
       name: "Torrent Master",
       requirements: "3 months, 100 uploads, 500 GB up, ratio ≥ 0.9",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "ab-master-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 90, scope: "account", label: "At least 3 months registered" },
+          { kind: "numeric", id: "ab-master-uploads", metric: "uploads", comparison: "gte", requiredValue: 100, scope: "account", label: "At least 100 uploads" },
+          { kind: "numeric", id: "ab-master-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 500 * GiB, scope: "account", label: "At least 500 GiB uploaded" },
+          { kind: "numeric", id: "ab-master-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.9, scope: "account", label: "Ratio at least 0.9" },
+        ],
+      },
       perks: [
         { type: "invite", label: "Send invites even above the user limit" },
         { type: "custom", label: "Torrent Master forum, moderate collages and screenshots" },
@@ -75,6 +121,15 @@ export const animebytes: TrackerRegistryEntry = {
     {
       name: "Legend",
       requirements: "6 months, 500 uploads, 1 TB up, ratio ≥ 1.0",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "ab-legend-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 180, scope: "account", label: "At least 6 months registered" },
+          { kind: "numeric", id: "ab-legend-uploads", metric: "uploads", comparison: "gte", requiredValue: 500, scope: "account", label: "At least 500 uploads" },
+          { kind: "numeric", id: "ab-legend-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 1 * TiB, scope: "account", label: "At least 1 TiB uploaded" },
+          { kind: "numeric", id: "ab-legend-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 1.0, scope: "account", label: "Ratio at least 1.0" },
+        ],
+      },
       perks: [
         { type: "custom", label: "Legend forum, free custom icon, free requests" },
         { type: "custom", label: "Undisclosed perks" },

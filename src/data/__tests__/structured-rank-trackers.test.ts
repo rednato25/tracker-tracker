@@ -559,4 +559,48 @@ describe("P35 structured rank requirements", () => {
       entry?.userClasses.find((userClass) => userClass.name === "Seeder")?.structured
     ).toBeDefined()
   })
+
+  it("Aither: Harmonia accepts either the upload or the seed-size route", () => {
+    const upload = evaluate("aither", "Harmonia", {
+      accountAgeDays: 30,
+      uploadedBytes: 500 * GiB,
+      accountRatio: 0.6,
+    })
+    expect(upload.status).toBe("met")
+
+    const seed = evaluate("aither", "Harmonia", {
+      accountAgeDays: 30,
+      seedSizeBytes: 1 * TiB,
+      accountRatio: 0.6,
+    })
+    expect(seed.status).toBe("met")
+
+    const neither = evaluate("aither", "Harmonia", {
+      accountAgeDays: 30,
+      uploadedBytes: 499 * GiB,
+      seedSizeBytes: 1 * TiB - 1,
+      accountRatio: 0.6,
+    })
+    expect(neither.status).toBe("unmet")
+  })
+
+  it("Aither: Titan accepts either 100 TiB uploaded or 65 TiB seeding", () => {
+    const upload = evaluate("aither", "Titan", {
+      accountAgeDays: 730,
+      uploadedBytes: 100 * TiB,
+      accountRatio: 2,
+      averageSeedTimeSeconds: 180 * DAY,
+      uploads: 20,
+    })
+    expect(upload.status).toBe("met")
+
+    const seed = evaluate("aither", "Titan", {
+      accountAgeDays: 730,
+      seedSizeBytes: 65 * TiB,
+      accountRatio: 2,
+      averageSeedTimeSeconds: 180 * DAY,
+      uploads: 20,
+    })
+    expect(seed.status).toBe("met")
+  })
 })

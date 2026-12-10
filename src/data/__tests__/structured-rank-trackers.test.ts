@@ -504,4 +504,59 @@ describe("P35 structured rank requirements", () => {
     expect(result.status).toBe("unknown")
     expect(result.progress).toEqual({ met: 4, unmet: 0, unknown: 2, total: 6 })
   })
+
+  it("OldToons: PowerUser keeps the real-upload row unknown because the API reports only total upload", () => {
+    const result = evaluate("oldtoons", "PowerUser", {
+      accountAgeDays: 30,
+      uploadedBytes: 1 * TiB,
+      accountRatio: 0.4,
+    })
+    expect(result.status).toBe("unknown")
+    expect(result.progress).toEqual({ met: 3, unmet: 0, unknown: 1, total: 4 })
+  })
+
+  it("OldToons: SuperUser needs 5 TiB total upload and 60 days", () => {
+    const short = evaluate("oldtoons", "SuperUser", {
+      accountAgeDays: 60,
+      uploadedBytes: 5 * TiB - 1,
+      accountRatio: 0.4,
+    })
+    expect(short.status).toBe("unmet")
+
+    const met = evaluate("oldtoons", "SuperUser", {
+      accountAgeDays: 60,
+      uploadedBytes: 5 * TiB,
+      accountRatio: 0.4,
+    })
+    expect(met.progress).toEqual({ met: 3, unmet: 0, unknown: 1, total: 4 })
+  })
+
+  it("OldToons: the seeding ranks use seeding size and average seed time", () => {
+    const seeder = evaluate("oldtoons", "Seeder", {
+      accountAgeDays: 30,
+      accountRatio: 0.4,
+      seedSizeBytes: 5 * TiB,
+      averageSeedTimeSeconds: 30 * DAY,
+    })
+    expect(seeder.status).toBe("met")
+    expect(seeder.progress).toEqual({ met: 4, unmet: 0, unknown: 0, total: 4 })
+
+    const archivist = evaluate("oldtoons", "Archivist", {
+      accountAgeDays: 90,
+      accountRatio: 0.4,
+      seedSizeBytes: 10 * TiB,
+      averageSeedTimeSeconds: 60 * DAY,
+    })
+    expect(archivist.status).toBe("met")
+  })
+
+  it("OldToons: the rule page sets the Hit and Run seed time to 48 hours", () => {
+    const entry = getTrackerBySlug("oldtoons")
+    expect(entry?.rankProgression).toBe("automatic")
+    expect(entry?.rules?.minimumRatio).toBe(0.4)
+    expect(entry?.rules?.seedTimeHours).toBe(48)
+    expect(
+      entry?.userClasses.find((userClass) => userClass.name === "Seeder")?.structured
+    ).toBeDefined()
+  })
 })

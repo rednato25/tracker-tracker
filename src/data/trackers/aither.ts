@@ -2,6 +2,10 @@
 
 import type { TrackerRegistryEntry } from "@/data/tracker-registry"
 
+const GiB = 1024 ** 3
+const TiB = 1024 ** 4
+const DAY = 86_400
+
 export const aither: TrackerRegistryEntry = {
   // ── Identity ────────────────────────────────────────────────────────
   slug: "aither",
@@ -30,6 +34,23 @@ export const aither: TrackerRegistryEntry = {
   announceHosts: ["aither.cc"],
 
   // ── Community ───────────────────────────────────────────────────────
+  // The class list was already in the registry; this structures it without a
+  // fresh site read. Every rung's upload-or-seed-size alternative is an any-of
+  // group inside the all-of group.
+  rankProgression: "automatic",
+  rankRequirementsSource: {
+    url: null,
+    title: "Aither class list already in the registry",
+    accessedAt: null,
+    sourceLastModified: null,
+    verification: "unresolved",
+    note:
+      "Structured from the registry's existing class text; the site page was not re-read for this change. All comparisons are at least, and 1 month/year is read as 30/365 days.",
+  },
+  rankUnresolved: [
+    "The class list was not re-read from the site; thresholds come from the registry text.",
+    "Staff-assigned classes are outside the earned ladder.",
+  ],
   userClasses: [
     // Dynamic. upload/seed-based
     {
@@ -37,41 +58,159 @@ export const aither: TrackerRegistryEntry = {
       requirements: "Ratio below 0.4 — download privileges revoked",
       outsideLadder: "below",
     },
-    { name: "Phobos", requirements: "Ratio ≥ 0.4. 4 download slots" },
+    {
+      name: "Phobos",
+      requirements: "Ratio ≥ 0.4. 4 download slots",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "ath-phobos-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.4, scope: "account", label: "Ratio at least 0.4" },
+        ],
+      },
+    },
     {
       name: "Harmonia",
       requirements:
         "Upload ≥ 500 GiB or seed size ≥ 1 TiB, ratio ≥ 0.6, age ≥ 1 month. 10 download slots",
+      structured: {
+        mode: "all",
+        conditions: [
+          {
+            mode: "any",
+            conditions: [
+              { kind: "numeric", id: "ath-harmonia-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 500 * GiB, scope: "account", label: "At least 500 GiB uploaded" },
+              { kind: "numeric", id: "ath-harmonia-seed", metric: "seedSizeBytes", comparison: "gte", requiredValue: 1 * TiB, scope: "account", label: "Seed size at least 1 TiB" },
+            ],
+          },
+          { kind: "numeric", id: "ath-harmonia-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.6, scope: "account", label: "Ratio at least 0.6" },
+          { kind: "numeric", id: "ath-harmonia-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 30, scope: "account", label: "At least 1 month registered" },
+        ],
+      },
     },
     {
       name: "Zeus",
       requirements:
         "Upload ≥ 2 TiB or seed size ≥ 2 TiB, ratio ≥ 0.6, age ≥ 3 months, avg seedtime ≥ 10 days. 25 download slots",
+      structured: {
+        mode: "all",
+        conditions: [
+          {
+            mode: "any",
+            conditions: [
+              { kind: "numeric", id: "ath-zeus-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 2 * TiB, scope: "account", label: "At least 2 TiB uploaded" },
+              { kind: "numeric", id: "ath-zeus-seed", metric: "seedSizeBytes", comparison: "gte", requiredValue: 2 * TiB, scope: "account", label: "Seed size at least 2 TiB" },
+            ],
+          },
+          { kind: "numeric", id: "ath-zeus-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.6, scope: "account", label: "Ratio at least 0.6" },
+          { kind: "numeric", id: "ath-zeus-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 90, scope: "account", label: "At least 3 months registered" },
+          { kind: "numeric", id: "ath-zeus-seedtime", metric: "averageSeedTimeSeconds", comparison: "gte", requiredValue: 10 * DAY, scope: "account", label: "Average seed time at least 10 days" },
+        ],
+      },
     },
     {
       name: "Helios",
       requirements:
         "Upload ≥ 5 TiB or seed size ≥ 5 TiB, ratio ≥ 0.8, age ≥ 6 months, avg seedtime ≥ 20 days, 1+ upload. 50 download slots, invite sending",
+      structured: {
+        mode: "all",
+        conditions: [
+          {
+            mode: "any",
+            conditions: [
+              { kind: "numeric", id: "ath-helios-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 5 * TiB, scope: "account", label: "At least 5 TiB uploaded" },
+              { kind: "numeric", id: "ath-helios-seed", metric: "seedSizeBytes", comparison: "gte", requiredValue: 5 * TiB, scope: "account", label: "Seed size at least 5 TiB" },
+            ],
+          },
+          { kind: "numeric", id: "ath-helios-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.8, scope: "account", label: "Ratio at least 0.8" },
+          { kind: "numeric", id: "ath-helios-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 180, scope: "account", label: "At least 6 months registered" },
+          { kind: "numeric", id: "ath-helios-seedtime", metric: "averageSeedTimeSeconds", comparison: "gte", requiredValue: 20 * DAY, scope: "account", label: "Average seed time at least 20 days" },
+          { kind: "numeric", id: "ath-helios-uploads", metric: "uploads", comparison: "gte", requiredValue: 1, scope: "account", label: "At least 1 upload" },
+        ],
+      },
     },
     {
       name: "Prometheus",
       requirements:
         "Upload ≥ 10 TiB or seed size ≥ 10 TiB, ratio ≥ 1.0, age ≥ 8 months, avg seedtime ≥ 45 days, 5+ uploads. Invite forum",
+      structured: {
+        mode: "all",
+        conditions: [
+          {
+            mode: "any",
+            conditions: [
+              { kind: "numeric", id: "ath-prometheus-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 10 * TiB, scope: "account", label: "At least 10 TiB uploaded" },
+              { kind: "numeric", id: "ath-prometheus-seed", metric: "seedSizeBytes", comparison: "gte", requiredValue: 10 * TiB, scope: "account", label: "Seed size at least 10 TiB" },
+            ],
+          },
+          { kind: "numeric", id: "ath-prometheus-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 1.0, scope: "account", label: "Ratio at least 1.0" },
+          { kind: "numeric", id: "ath-prometheus-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 240, scope: "account", label: "At least 8 months registered" },
+          { kind: "numeric", id: "ath-prometheus-seedtime", metric: "averageSeedTimeSeconds", comparison: "gte", requiredValue: 45 * DAY, scope: "account", label: "Average seed time at least 45 days" },
+          { kind: "numeric", id: "ath-prometheus-uploads", metric: "uploads", comparison: "gte", requiredValue: 5, scope: "account", label: "At least 5 uploads" },
+        ],
+      },
     },
     {
       name: "Oceanus",
       requirements:
         "Upload ≥ 20 TiB or seed size ≥ 20 TiB, ratio ≥ 1.5, age ≥ 1 year, avg seedtime ≥ 2 months, 10+ uploads. Torrent mod bypass",
+      structured: {
+        mode: "all",
+        conditions: [
+          {
+            mode: "any",
+            conditions: [
+              { kind: "numeric", id: "ath-oceanus-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 20 * TiB, scope: "account", label: "At least 20 TiB uploaded" },
+              { kind: "numeric", id: "ath-oceanus-seed", metric: "seedSizeBytes", comparison: "gte", requiredValue: 20 * TiB, scope: "account", label: "Seed size at least 20 TiB" },
+            ],
+          },
+          { kind: "numeric", id: "ath-oceanus-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 1.5, scope: "account", label: "Ratio at least 1.5" },
+          { kind: "numeric", id: "ath-oceanus-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 365, scope: "account", label: "At least 1 year registered" },
+          { kind: "numeric", id: "ath-oceanus-seedtime", metric: "averageSeedTimeSeconds", comparison: "gte", requiredValue: 60 * DAY, scope: "account", label: "Average seed time at least 2 months" },
+          { kind: "numeric", id: "ath-oceanus-uploads", metric: "uploads", comparison: "gte", requiredValue: 10, scope: "account", label: "At least 10 uploads" },
+        ],
+      },
     },
     {
       name: "Gigantes",
       requirements:
         "Upload ≥ 40 TiB or seed size ≥ 40 TiB, ratio ≥ 1.5, age ≥ 1y 3m, avg seedtime ≥ 3 months, 15+ uploads. Freeleech",
+      structured: {
+        mode: "all",
+        conditions: [
+          {
+            mode: "any",
+            conditions: [
+              { kind: "numeric", id: "ath-gigantes-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 40 * TiB, scope: "account", label: "At least 40 TiB uploaded" },
+              { kind: "numeric", id: "ath-gigantes-seed", metric: "seedSizeBytes", comparison: "gte", requiredValue: 40 * TiB, scope: "account", label: "Seed size at least 40 TiB" },
+            ],
+          },
+          { kind: "numeric", id: "ath-gigantes-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 1.5, scope: "account", label: "Ratio at least 1.5" },
+          { kind: "numeric", id: "ath-gigantes-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 455, scope: "account", label: "At least 1 year 3 months registered" },
+          { kind: "numeric", id: "ath-gigantes-seedtime", metric: "averageSeedTimeSeconds", comparison: "gte", requiredValue: 90 * DAY, scope: "account", label: "Average seed time at least 3 months" },
+          { kind: "numeric", id: "ath-gigantes-uploads", metric: "uploads", comparison: "gte", requiredValue: 15, scope: "account", label: "At least 15 uploads" },
+        ],
+      },
     },
     {
       name: "Titan",
       requirements:
         "Upload ≥ 100 TiB or seed size ≥ 65 TiB, ratio ≥ 2.0, age ≥ 2 years, avg seedtime ≥ 6 months, 20+ uploads. Freeleech, H&R immune",
+      structured: {
+        mode: "all",
+        conditions: [
+          {
+            mode: "any",
+            conditions: [
+              { kind: "numeric", id: "ath-titan-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 100 * TiB, scope: "account", label: "At least 100 TiB uploaded" },
+              { kind: "numeric", id: "ath-titan-seed", metric: "seedSizeBytes", comparison: "gte", requiredValue: 65 * TiB, scope: "account", label: "Seed size at least 65 TiB" },
+            ],
+          },
+          { kind: "numeric", id: "ath-titan-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 2.0, scope: "account", label: "Ratio at least 2.0" },
+          { kind: "numeric", id: "ath-titan-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 730, scope: "account", label: "At least 2 years registered" },
+          { kind: "numeric", id: "ath-titan-seedtime", metric: "averageSeedTimeSeconds", comparison: "gte", requiredValue: 180 * DAY, scope: "account", label: "Average seed time at least 6 months" },
+          { kind: "numeric", id: "ath-titan-uploads", metric: "uploads", comparison: "gte", requiredValue: 20, scope: "account", label: "At least 20 uploads" },
+        ],
+      },
     },
     // Staff-assigned
     {

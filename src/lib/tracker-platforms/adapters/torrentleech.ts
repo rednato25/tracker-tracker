@@ -2,7 +2,7 @@
 //
 // Functions: parseTlCredentials, sessionKey, getTlSession, withTlSession, login,
 //            textAfterNode, firstText, topBarCell, parenCount, parenSize, trailingCount,
-//            parseTlProfile, fetchHtml, TorrentleechAdapter
+//            parseTlPoints, tlJoinedDate, parseTlProfile, fetchHtml, TorrentleechAdapter
 
 import { randomBytes, scrypt } from "node:crypto"
 import { type HTMLElement as ParsedElement, parse as parseHtml } from "node-html-parser"

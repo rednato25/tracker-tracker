@@ -255,22 +255,22 @@ describe("buildRankOverviews", () => {
       [
         tracker({
           id: 3,
-          name: "Aither",
-          registrySlug: "aither",
-          latestStats: { ...BASE_STATS, group: "Phobos" },
+          name: "IPTorrents",
+          registrySlug: "iptorrents",
+          latestStats: { ...BASE_STATS, group: "User" },
         }),
       ],
       {},
       NOW
     )
-    expect(overview.currentClass).toBe("Phobos")
-    expect(overview.targetClass).toBe("Harmonia")
+    expect(overview.currentClass).toBe("User")
+    expect(overview.targetClass).toBe("Power User")
     expect(overview.targetKind).toBe("automatic")
     expect(overview.hasStructuredRules).toBe(false)
     expect(overview.conditions).toEqual([])
-    expect(overview.ruleText).toContain("Upload")
+    expect(overview.ruleText).toContain("50 GB up")
     expect(overview.source.verification).toBe("missing")
-    expect(overview.classes.map((userClass) => userClass.name)).toContain("Leech")
+    expect(overview.classes.map((userClass) => userClass.name)).toContain("Peasant")
   })
 
   it("keeps an active tracker with no registry entry or stats instead of dropping it", () => {

@@ -100,9 +100,9 @@ describe("buildRankOverviewMarkdown", () => {
       [
         tracker({
           id: 2,
-          name: "Aither",
-          registrySlug: "aither",
-          latestStats: { ...BASE_STATS, group: "Phobos" },
+          name: "IPTorrents",
+          registrySlug: "iptorrents",
+          latestStats: { ...BASE_STATS, group: "User" },
         }),
       ],
       {},

@@ -871,4 +871,36 @@ describe("P35 structured rank requirements", () => {
     expect(goals["Elite Torrent Master"]).toBeUndefined()
     expect(goals["Ultimate Torrent Master"]).toBeUndefined()
   })
+
+  it("CinemaZ: Member meets the AvistaZ network rule", () => {
+    const member = evaluate("cinemaz", "Member", {
+      accountAgeDays: 7,
+      uploadedBytes: 5 * GiB,
+      accountRatio: 1,
+    })
+    expect(member.status).toBe("met")
+  })
+
+  it("AnimeBytes: Power User meets the upload and age checks", () => {
+    const power = evaluate("animebytes", "Power User", {
+      accountAgeDays: 14,
+      uploadedBytes: 25 * GiB,
+      accountRatio: 0.7,
+      uploads: 10,
+    })
+    expect(power.status).toBe("met")
+
+    const shortLegend = evaluate("animebytes", "Legend", {
+      accountAgeDays: 180,
+      uploadedBytes: 1 * TiB,
+      accountRatio: 1,
+      uploads: 499,
+    })
+    expect(shortLegend.status).toBe("unmet")
+  })
+
+  it("AnimeBytes: User stays text-only because the app cannot see freeleech", () => {
+    const goals = rankDefinitionForSlug("animebytes")?.goals ?? {}
+    expect(goals.User).toBeUndefined()
+  })
 })

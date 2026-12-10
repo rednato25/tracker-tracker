@@ -235,7 +235,7 @@ describe("RankGoalPanel", () => {
   })
 
   it("explains unavailable structured progress for unresolved pilots", async () => {
-    renderPanel("aither")
+    renderPanel("v3x")
     expect(
       screen.getByText(/From tracker rules|No next-class requirements/)
     ).toBeInTheDocument()

@@ -2,6 +2,9 @@
 
 import type { TrackerRegistryEntry } from "@/data/tracker-registry"
 
+const GiB = 1024 ** 3
+const TiB = 1024 ** 4
+
 export const phoenixproject: TrackerRegistryEntry = {
   // ── Identity ────────────────────────────────────────────────────────
   slug: "phoenixproject",
@@ -30,6 +33,22 @@ export const phoenixproject: TrackerRegistryEntry = {
   statusPageUrl: "",
 
   // ── Community ───────────────────────────────────────────────────────
+  // The class list was already in the registry; this structures it without a
+  // fresh site read. Each rung has an uploader route and a seeder route.
+  rankProgression: "automatic",
+  rankRequirementsSource: {
+    url: null,
+    title: "Phoenix Project class list already in the registry",
+    accessedAt: null,
+    sourceLastModified: null,
+    verification: "unresolved",
+    note:
+      "Structured from the registry's existing class text; the site page was not re-read for this change. One week is read as 7 days.",
+  },
+  rankUnresolved: [
+    "The class list was not re-read from the site; thresholds come from the registry text.",
+    "Staff-assigned classes are outside the earned ladder.",
+  ],
   userClasses: [
     {
       name: "User",
@@ -38,6 +57,14 @@ export const phoenixproject: TrackerRegistryEntry = {
     {
       name: "Member",
       requirements: "10 GiB up, 0.7 ratio, 1 week",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "pp-member-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 10 * GiB, scope: "account", label: "At least 10 GiB uploaded" },
+          { kind: "numeric", id: "pp-member-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.7, scope: "account", label: "Ratio at least 0.7" },
+          { kind: "numeric", id: "pp-member-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 7, scope: "account", label: "At least 1 week registered" },
+        ],
+      },
       perks: [
         { type: "custom", label: "Advanced Search, requests, buy invites, collector" },
         { type: "custom", label: "Basic torrent editing" },
@@ -47,6 +74,32 @@ export const phoenixproject: TrackerRegistryEntry = {
       name: "Power User",
       requirements:
         "Uploader: 50 GiB up, 1.05 ratio, 2 weeks, 5 uploads — OR Seeder: 1 TiB up, 1.05 ratio, 3 weeks",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "pp-power-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 1.05, scope: "account", label: "Ratio at least 1.05" },
+          {
+            mode: "any",
+            conditions: [
+              {
+                mode: "all",
+                conditions: [
+                  { kind: "numeric", id: "pp-power-uploader-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 50 * GiB, scope: "account", label: "Uploader route: 50 GiB uploaded" },
+                  { kind: "numeric", id: "pp-power-uploader-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 14, scope: "account", label: "Uploader route: 2 weeks registered" },
+                  { kind: "numeric", id: "pp-power-uploader-uploads", metric: "uploads", comparison: "gte", requiredValue: 5, scope: "account", label: "Uploader route: 5 uploads" },
+                ],
+              },
+              {
+                mode: "all",
+                conditions: [
+                  { kind: "numeric", id: "pp-power-seeder-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 1 * TiB, scope: "account", label: "Seeder route: 1 TiB uploaded" },
+                  { kind: "numeric", id: "pp-power-seeder-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 21, scope: "account", label: "Seeder route: 3 weeks registered" },
+                ],
+              },
+            ],
+          },
+        ],
+      },
       perks: [
         { type: "custom", label: "Torrent notifications, collage creation, PU forums" },
         { type: "hnr-immune", label: "Immune to inactivity pruning" },
@@ -56,23 +109,127 @@ export const phoenixproject: TrackerRegistryEntry = {
       name: "Elite",
       requirements:
         "Uploader: 250 GiB up, 1.05 ratio, 4 weeks, 25 uploads — OR Seeder: 5 TiB up, 1.05 ratio, 6 weeks",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "pp-elite-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 1.05, scope: "account", label: "Ratio at least 1.05" },
+          {
+            mode: "any",
+            conditions: [
+              {
+                mode: "all",
+                conditions: [
+                  { kind: "numeric", id: "pp-elite-uploader-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 250 * GiB, scope: "account", label: "Uploader route: 250 GiB uploaded" },
+                  { kind: "numeric", id: "pp-elite-uploader-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 28, scope: "account", label: "Uploader route: 4 weeks registered" },
+                  { kind: "numeric", id: "pp-elite-uploader-uploads", metric: "uploads", comparison: "gte", requiredValue: 25, scope: "account", label: "Uploader route: 25 uploads" },
+                ],
+              },
+              {
+                mode: "all",
+                conditions: [
+                  { kind: "numeric", id: "pp-elite-seeder-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 5 * TiB, scope: "account", label: "Seeder route: 5 TiB uploaded" },
+                  { kind: "numeric", id: "pp-elite-seeder-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 42, scope: "account", label: "Seeder route: 6 weeks registered" },
+                ],
+              },
+            ],
+          },
+        ],
+      },
       perks: [{ type: "custom", label: "Elite forums, view user stat graphs, rename collages" }],
     },
     {
       name: "Torrent Master",
       requirements:
         "Uploader: 500 GiB up, 1.05 ratio, 6 weeks, 125 uploads — OR Seeder: 25 TiB up, 1.05 ratio, 9 weeks",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "pp-master-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 1.05, scope: "account", label: "Ratio at least 1.05" },
+          {
+            mode: "any",
+            conditions: [
+              {
+                mode: "all",
+                conditions: [
+                  { kind: "numeric", id: "pp-master-uploader-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 500 * GiB, scope: "account", label: "Uploader route: 500 GiB uploaded" },
+                  { kind: "numeric", id: "pp-master-uploader-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 42, scope: "account", label: "Uploader route: 6 weeks registered" },
+                  { kind: "numeric", id: "pp-master-uploader-uploads", metric: "uploads", comparison: "gte", requiredValue: 125, scope: "account", label: "Uploader route: 125 uploads" },
+                ],
+              },
+              {
+                mode: "all",
+                conditions: [
+                  { kind: "numeric", id: "pp-master-seeder-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 25 * TiB, scope: "account", label: "Seeder route: 25 TiB uploaded" },
+                  { kind: "numeric", id: "pp-master-seeder-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 63, scope: "account", label: "Seeder route: 9 weeks registered" },
+                ],
+              },
+            ],
+          },
+        ],
+      },
       perks: [{ type: "custom", label: "TM forums, custom title" }],
     },
     {
       name: "Power Torrent Master",
       requirements:
         "Uploader: 5 TiB up, 1.05 ratio, 8 weeks, 250 uploads — OR Seeder: 50 TiB up, 1.05 ratio, 12 weeks",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "pp-power-master-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 1.05, scope: "account", label: "Ratio at least 1.05" },
+          {
+            mode: "any",
+            conditions: [
+              {
+                mode: "all",
+                conditions: [
+                  { kind: "numeric", id: "pp-power-master-uploader-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 5 * TiB, scope: "account", label: "Uploader route: 5 TiB uploaded" },
+                  { kind: "numeric", id: "pp-power-master-uploader-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 56, scope: "account", label: "Uploader route: 8 weeks registered" },
+                  { kind: "numeric", id: "pp-power-master-uploader-uploads", metric: "uploads", comparison: "gte", requiredValue: 250, scope: "account", label: "Uploader route: 250 uploads" },
+                ],
+              },
+              {
+                mode: "all",
+                conditions: [
+                  { kind: "numeric", id: "pp-power-master-seeder-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 50 * TiB, scope: "account", label: "Seeder route: 50 TiB uploaded" },
+                  { kind: "numeric", id: "pp-power-master-seeder-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 84, scope: "account", label: "Seeder route: 12 weeks registered" },
+                ],
+              },
+            ],
+          },
+        ],
+      },
     },
     {
       name: "Elite Torrent Master",
       requirements:
         "Uploader: 10 TiB up, 1.05 ratio, 10 weeks, 500 uploads — OR Seeder: 125 TiB up, 1.05 ratio, 15 weeks",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "pp-elite-master-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 1.05, scope: "account", label: "Ratio at least 1.05" },
+          {
+            mode: "any",
+            conditions: [
+              {
+                mode: "all",
+                conditions: [
+                  { kind: "numeric", id: "pp-elite-master-uploader-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 10 * TiB, scope: "account", label: "Uploader route: 10 TiB uploaded" },
+                  { kind: "numeric", id: "pp-elite-master-uploader-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 70, scope: "account", label: "Uploader route: 10 weeks registered" },
+                  { kind: "numeric", id: "pp-elite-master-uploader-uploads", metric: "uploads", comparison: "gte", requiredValue: 500, scope: "account", label: "Uploader route: 500 uploads" },
+                ],
+              },
+              {
+                mode: "all",
+                conditions: [
+                  { kind: "numeric", id: "pp-elite-master-seeder-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 125 * TiB, scope: "account", label: "Seeder route: 125 TiB uploaded" },
+                  { kind: "numeric", id: "pp-elite-master-seeder-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 105, scope: "account", label: "Seeder route: 15 weeks registered" },
+                ],
+              },
+            ],
+          },
+        ],
+      },
       perks: [
         { type: "custom", label: "ETM forums" },
         { type: "invite", label: "Unlimited invites" },
@@ -82,6 +239,32 @@ export const phoenixproject: TrackerRegistryEntry = {
       name: "Ultimate Torrent Master",
       requirements:
         "Uploader: 25 TiB up, 1.05 ratio, 14 weeks, 1000 uploads — OR Seeder: 250 TiB up, 1.05 ratio, 20 weeks",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "pp-ultimate-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 1.05, scope: "account", label: "Ratio at least 1.05" },
+          {
+            mode: "any",
+            conditions: [
+              {
+                mode: "all",
+                conditions: [
+                  { kind: "numeric", id: "pp-ultimate-uploader-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 25 * TiB, scope: "account", label: "Uploader route: 25 TiB uploaded" },
+                  { kind: "numeric", id: "pp-ultimate-uploader-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 98, scope: "account", label: "Uploader route: 14 weeks registered" },
+                  { kind: "numeric", id: "pp-ultimate-uploader-uploads", metric: "uploads", comparison: "gte", requiredValue: 1000, scope: "account", label: "Uploader route: 1000 uploads" },
+                ],
+              },
+              {
+                mode: "all",
+                conditions: [
+                  { kind: "numeric", id: "pp-ultimate-seeder-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 250 * TiB, scope: "account", label: "Seeder route: 250 TiB uploaded" },
+                  { kind: "numeric", id: "pp-ultimate-seeder-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 140, scope: "account", label: "Seeder route: 20 weeks registered" },
+                ],
+              },
+            ],
+          },
+        ],
+      },
       perks: [{ type: "custom", label: "Search past page 20" }],
     },
     // Special classes. staff-assigned

@@ -764,4 +764,27 @@ describe("P35 structured rank requirements", () => {
     })
     expect(result.status).toBe("met")
   })
+
+  it("SkipTheCommercials: PowerUser and Seeder meet their upload and seed checks", () => {
+    const power = evaluate("skipthecommercials", "PowerUser", {
+      accountAgeDays: 30,
+      uploadedBytes: 1 * TiB,
+      accountRatio: 0.4,
+    })
+    expect(power.status).toBe("met")
+
+    const seeder = evaluate("skipthecommercials", "Seeder", {
+      accountAgeDays: 30,
+      seedSizeBytes: 5 * TiB,
+      averageSeedTimeSeconds: 30 * DAY,
+    })
+    expect(seeder.status).toBe("met")
+
+    const shortVeteran = evaluate("skipthecommercials", "Veteran", {
+      accountAgeDays: 364,
+      uploadedBytes: 100 * TiB,
+      accountRatio: 0.4,
+    })
+    expect(shortVeteran.status).toBe("unmet")
+  })
 })

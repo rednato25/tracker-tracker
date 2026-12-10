@@ -2,6 +2,9 @@
 
 import type { TrackerRegistryEntry } from "@/data/tracker-registry"
 
+const TiB = 1024 ** 4
+const DAY = 86_400
+
 export const skipthecommercials: TrackerRegistryEntry = {
   // ── Identity ────────────────────────────────────────────────────────
   slug: "skipthecommercials",
@@ -30,6 +33,22 @@ export const skipthecommercials: TrackerRegistryEntry = {
   announceHosts: ["skipthecommercials.xyz"],
 
   // ── Community ───────────────────────────────────────────────────────
+  // The class list was already in the registry; this structures it without a
+  // fresh site read.
+  rankProgression: "automatic",
+  rankRequirementsSource: {
+    url: null,
+    title: "SkipTheCommercials class list already in the registry",
+    accessedAt: null,
+    sourceLastModified: null,
+    verification: "unresolved",
+    note:
+      "Structured from the registry's existing class text; the site page was not re-read for this change.",
+  },
+  rankUnresolved: [
+    "The class list was not re-read from the site; thresholds come from the registry text.",
+    "Staff and donation classes are outside the earned ladder.",
+  ],
   userClasses: [
     // System
     {
@@ -51,33 +70,100 @@ export const skipthecommercials: TrackerRegistryEntry = {
       name: "User",
       requirements:
         "Upload ≥ 0 B, ratio ≥ 0.40. Starts with 50 GiB upload credit. Upload torrents, send invites",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "stc-user-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.4, scope: "account", label: "Ratio at least 0.40" },
+        ],
+      },
     },
-    { name: "PowerUser", requirements: "Upload ≥ 1 TiB, ratio ≥ 0.40, age ≥ 30 days" },
-    { name: "SuperUser", requirements: "Upload ≥ 5 TiB, ratio ≥ 0.40, age ≥ 60 days" },
+    {
+      name: "PowerUser",
+      requirements: "Upload ≥ 1 TiB, ratio ≥ 0.40, age ≥ 30 days",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "stc-power-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 1 * TiB, scope: "account", label: "At least 1 TiB uploaded" },
+          { kind: "numeric", id: "stc-power-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.4, scope: "account", label: "Ratio at least 0.40" },
+          { kind: "numeric", id: "stc-power-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 30, scope: "account", label: "At least 30 days registered" },
+        ],
+      },
+    },
+    {
+      name: "SuperUser",
+      requirements: "Upload ≥ 5 TiB, ratio ≥ 0.40, age ≥ 60 days",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "stc-super-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 5 * TiB, scope: "account", label: "At least 5 TiB uploaded" },
+          { kind: "numeric", id: "stc-super-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.4, scope: "account", label: "Ratio at least 0.40" },
+          { kind: "numeric", id: "stc-super-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 60, scope: "account", label: "At least 60 days registered" },
+        ],
+      },
+    },
     {
       name: "ExtremeUser",
       requirements:
         "Upload ≥ 20 TiB, ratio ≥ 0.40, age ≥ 90 days. Refundable, torrent moderation bypass",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "stc-extreme-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 20 * TiB, scope: "account", label: "At least 20 TiB uploaded" },
+          { kind: "numeric", id: "stc-extreme-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.4, scope: "account", label: "Ratio at least 0.40" },
+          { kind: "numeric", id: "stc-extreme-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 90, scope: "account", label: "At least 90 days registered" },
+        ],
+      },
     },
     {
       name: "InsaneUser",
       requirements:
         "Upload ≥ 50 TiB, ratio ≥ 0.40, age ≥ 180 days. Double upload, torrent moderation bypass",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "stc-insane-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 50 * TiB, scope: "account", label: "At least 50 TiB uploaded" },
+          { kind: "numeric", id: "stc-insane-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.4, scope: "account", label: "Ratio at least 0.40" },
+          { kind: "numeric", id: "stc-insane-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 180, scope: "account", label: "At least 180 days registered" },
+        ],
+      },
     },
     {
       name: "Veteran",
       requirements:
         "Upload ≥ 100 TiB, ratio ≥ 0.40, age ≥ 365 days. Freeleech, H&R immune, torrent moderation bypass",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "stc-veteran-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 100 * TiB, scope: "account", label: "At least 100 TiB uploaded" },
+          { kind: "numeric", id: "stc-veteran-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.4, scope: "account", label: "Ratio at least 0.40" },
+          { kind: "numeric", id: "stc-veteran-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 365, scope: "account", label: "At least 365 days registered" },
+        ],
+      },
     },
-    // Dynamic. seed-based
     {
       name: "Seeder",
       requirements: "Seed size ≥ 5 TiB, age ≥ 30 days, avg seedtime ≥ 30 days. Refundable",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "stc-seeder-size", metric: "seedSizeBytes", comparison: "gte", requiredValue: 5 * TiB, scope: "account", label: "Seed size at least 5 TiB" },
+          { kind: "numeric", id: "stc-seeder-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 30, scope: "account", label: "At least 30 days registered" },
+          { kind: "numeric", id: "stc-seeder-seedtime", metric: "averageSeedTimeSeconds", comparison: "gte", requiredValue: 30 * DAY, scope: "account", label: "Average seed time at least 30 days" },
+        ],
+      },
     },
     {
       name: "Archivist",
       requirements:
         "Seed size ≥ 10 TiB, age ≥ 60 days, avg seedtime ≥ 60 days. Freeleech, torrent moderation bypass",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "stc-archivist-size", metric: "seedSizeBytes", comparison: "gte", requiredValue: 10 * TiB, scope: "account", label: "Seed size at least 10 TiB" },
+          { kind: "numeric", id: "stc-archivist-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 60, scope: "account", label: "At least 60 days registered" },
+          { kind: "numeric", id: "stc-archivist-seedtime", metric: "averageSeedTimeSeconds", comparison: "gte", requiredValue: 60 * DAY, scope: "account", label: "Average seed time at least 60 days" },
+        ],
+      },
     },
     // Staff-assigned
     {

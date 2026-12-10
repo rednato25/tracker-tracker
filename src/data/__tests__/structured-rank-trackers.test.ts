@@ -631,4 +631,33 @@ describe("P35 structured rank requirements", () => {
     })
     expect(seed.status).toBe("met")
   })
+
+  it("RocketHD: the upload and seed tracks evaluate from User", () => {
+    const upload = evaluate("rockethd", "Lunar Explorer", {
+      accountAgeDays: 60,
+      uploadedBytes: 2 * TiB,
+    })
+    expect(upload.status).toBe("met")
+
+    const seed = evaluate("rockethd", "Supply Shuttle", {
+      accountAgeDays: 60,
+      seedSizeBytes: 5 * TiB,
+      averageSeedTimeSeconds: 30 * DAY,
+    })
+    expect(seed.status).toBe("met")
+
+    const shortPioneer = evaluate("rockethd", "Galactic Pioneer", {
+      accountAgeDays: 545,
+      uploadedBytes: 99 * TiB,
+      uploads: 100,
+    })
+    expect(shortPioneer.status).toBe("unmet")
+  })
+
+  it("RocketHD: the two tracks branch at User without a single automatic next class", () => {
+    const input = inputFor("rockethd", {})
+    const result = evaluateRankGoal({ ...input, currentRank: "User" })
+    expect(result.nextRank).toBeNull()
+    expect(result.nextRankReason).toMatch(/branches here/)
+  })
 })

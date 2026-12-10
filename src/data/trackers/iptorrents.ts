@@ -2,6 +2,8 @@
 
 import type { TrackerRegistryEntry } from "@/data/tracker-registry"
 
+const GiB = 1024 ** 3
+
 export const iptorrents: TrackerRegistryEntry = {
   // ── Identity ────────────────────────────────────────────────────────
   slug: "iptorrents",
@@ -31,6 +33,22 @@ export const iptorrents: TrackerRegistryEntry = {
   announceHosts: ["bgp.technology", "empirehost.me", "stackoverflow.tech"],
 
   // ── Community ───────────────────────────────────────────────────────
+  // The class list was already in the registry; this structures it without a
+  // fresh site read.
+  rankProgression: "automatic",
+  rankRequirementsSource: {
+    url: null,
+    title: "IPTorrents class list already in the registry",
+    accessedAt: null,
+    sourceLastModified: null,
+    verification: "unresolved",
+    note:
+      "Structured from the registry's existing class text; the site page was not re-read for this change.",
+  },
+  rankUnresolved: [
+    "The class list was not re-read from the site; thresholds come from the registry text.",
+    "User is the default class and Leech is a demotion state.",
+  ],
   userClasses: [
     {
       name: "Peasant",
@@ -46,6 +64,14 @@ export const iptorrents: TrackerRegistryEntry = {
     {
       name: "Power User",
       requirements: "4 weeks, 50 GB up, ratio ≥ 1.05. Automatic; demoted if ratio drops below 0.95",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "ipt-power-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 28, scope: "account", label: "At least 4 weeks registered" },
+          { kind: "numeric", id: "ipt-power-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 50 * GiB, scope: "account", unitReading: "conservative", label: "At least 50 GiB uploaded" },
+          { kind: "numeric", id: "ipt-power-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 1.05, scope: "account", label: "Ratio at least 1.05" },
+        ],
+      },
       perks: [
         { type: "custom", label: "Make requests, view the Top 10" },
         { type: "custom", label: "Apply for Uploader" },

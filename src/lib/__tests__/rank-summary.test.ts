@@ -107,9 +107,9 @@ describe("buildRankGoalSummaries", () => {
     const summaries = buildRankGoalSummaries(
       [
         tracker({
-          registrySlug: "iptorrents",
-          name: "IPTorrents",
-          latestStats: { ...tracker().latestStats!, group: "User" },
+          registrySlug: "gazellegames",
+          name: "GazelleGames",
+          latestStats: { ...tracker().latestStats!, group: "Amateur" },
         }),
       ],
       { "1": { targetRank: "Power User" } },
@@ -117,7 +117,7 @@ describe("buildRankGoalSummaries", () => {
     )
     const summary = summaries[0]
     expect(summary.status).toBe("unsupported")
-    expect(summary.currentRank).toBe("User")
+    expect(summary.currentRank).toBe("Amateur")
     expect(summary.unmet).toEqual([])
     expect(summary.linkLabel).toBe("Open tracker")
   })
@@ -288,15 +288,15 @@ describe("rank ladder state", () => {
 
   it("summarizes a text-only ladder with no saved target instead of dropping it", () => {
     const summary = only({
-      registrySlug: "iptorrents",
-      name: "IPTorrents",
-      latestStats: { ...tracker().latestStats!, group: "User" },
+      registrySlug: "gazellegames",
+      name: "GazelleGames",
+      latestStats: { ...tracker().latestStats!, group: "Amateur" },
     })
     expect(summary.status).toBe("unsupported")
     expect(summary.ladderState).toBe("next")
-    expect(summary.automaticNextRank).toBe("Power User")
+    expect(summary.automaticNextRank).toBe("Gamer")
     expect(summary.nextIsTextOnly).toBe(true)
-    expect(summary.nextRankRequirements).toMatch(/50 GB up/)
+    expect(summary.nextRankRequirements).toMatch(/600 achievement points/)
     expect(summary.highestAutomatic).toBe(false)
   })
 

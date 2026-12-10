@@ -660,4 +660,46 @@ describe("P35 structured rank requirements", () => {
     expect(result.nextRank).toBeNull()
     expect(result.nextRankReason).toMatch(/branches here/)
   })
+
+  it("ReelFliX: Member meets the entry and Archivist the full ladder", () => {
+    const member = evaluate("reelflix", "Member", {
+      accountAgeDays: 5,
+      uploadedBytes: 100 * GiB,
+      accountRatio: 0.9,
+      averageSeedTimeSeconds: 1 * DAY,
+    })
+    expect(member.status).toBe("met")
+
+    const archivist = evaluate("reelflix", "Archivist", {
+      accountAgeDays: 730,
+      uploadedBytes: 25 * TiB,
+      accountRatio: 1.75,
+      averageSeedTimeSeconds: 180 * DAY,
+      seedSizeBytes: 5 * TiB,
+    })
+    expect(archivist.status).toBe("met")
+
+    const shortExpert = evaluate("reelflix", "Expert", {
+      accountAgeDays: 29,
+      uploadedBytes: 1 * TiB,
+      accountRatio: 1.1,
+      averageSeedTimeSeconds: 15 * DAY,
+    })
+    expect(shortExpert.status).toBe("unmet")
+  })
+
+  it("ReelFliX: Uploader is outside the earned ladder", () => {
+    const input = inputFor("reelflix", {})
+    const result = evaluateRankGoal({ ...input, currentRank: "User" })
+    expect(result.nextRank).toBe("Member")
+  })
+
+  it("PrivateHD: Member meets the AvistaZ network rule", () => {
+    const member = evaluate("privatehd", "Member", {
+      accountAgeDays: 7,
+      uploadedBytes: 5 * GiB,
+      accountRatio: 1,
+    })
+    expect(member.status).toBe("met")
+  })
 })

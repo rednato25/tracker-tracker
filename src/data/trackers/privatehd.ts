@@ -2,6 +2,8 @@
 
 import type { TrackerRegistryEntry } from "@/data/tracker-registry"
 
+const GiB = 1024 ** 3
+
 export const privatehd: TrackerRegistryEntry = {
   // ── Identity ────────────────────────────────────────────────────────
   slug: "privatehd",
@@ -29,6 +31,21 @@ export const privatehd: TrackerRegistryEntry = {
   statusPageUrl: "",
 
   // ── Community ───────────────────────────────────────────────────────
+  // The AvistaZ network Member rule is already in this entry's rules text.
+  rankProgression: "automatic",
+  rankRequirementsSource: {
+    url: null,
+    title: "PrivateHD rules text already in the registry",
+    accessedAt: null,
+    sourceLastModified: null,
+    verification: "unresolved",
+    note:
+      "Structured from the registry's existing AvistaZ-network Member rule; the site page was not re-read for this change.",
+  },
+  rankUnresolved: [
+    "The AvistaZ network Member rule was not re-read from the site; the threshold comes from the registry text.",
+    "V.I.P. and Uploader are outside the earned ladder.",
+  ],
   userClasses: [
     { name: "Banned", requirements: "Violated site rules", outsideLadder: "below" },
     {
@@ -40,7 +57,18 @@ export const privatehd: TrackerRegistryEntry = {
       name: "Newbie",
       requirements: "New user. 5 downloads/day, 1 week old+ only. No uploads or RSS",
     },
-    { name: "Member", requirements: "5 GB upload, ratio >= 1.0, 7+ days. 50 downloads/day" },
+    {
+      name: "Member",
+      requirements: "5 GB upload, ratio >= 1.0, 7+ days. 50 downloads/day",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "phd-member-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 7, scope: "account", label: "At least 7 days registered" },
+          { kind: "numeric", id: "phd-member-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 5 * GiB, scope: "account", unitReading: "conservative", label: "At least 5 GiB uploaded" },
+          { kind: "numeric", id: "phd-member-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 1.0, scope: "account", label: "Ratio at least 1.0" },
+        ],
+      },
+    },
     {
       name: "V.I.P.",
       requirements: "Donor/distinguished. 100 downloads/day",

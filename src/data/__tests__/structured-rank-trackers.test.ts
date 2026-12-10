@@ -188,12 +188,30 @@ describe("P35 structured rank requirements", () => {
     expect(pool.progress).toEqual({ met: 2, unmet: 0, unknown: 1, total: 3 })
   })
 
-  it("V3X: level and XP thresholds stay text-only", () => {
-    const input = inputFor("v3x", {})
-    const result = evaluateRankGoal({ ...input, currentRank: "Figurant" })
-    expect(result.nextRank).toBe("Second rôle")
-    expect(result.status).toBe("no-structured-goal")
-    expect(rankDefinitionForSlug("v3x")?.goals).toEqual({})
+  it("V3X: level and XP now evaluate the class thresholds", () => {
+    const second = evaluate("v3x", "Second rôle", {
+      level: 10,
+      xp: 11088,
+    })
+    expect(second.status).toBe("met")
+
+    const shortPalme = evaluate("v3x", "Palme d'Or", {
+      level: 69,
+      xp: 1641648,
+    })
+    expect(shortPalme.status).toBe("unmet")
+  })
+
+  it("GazelleGames: achievement points evaluate the class ladder", () => {
+    const gamer = evaluate("gazellegames", "Gamer", {
+      achievementPoints: 600,
+    })
+    expect(gamer.status).toBe("met")
+
+    const shortGod = evaluate("gazellegames", "Gaming God", {
+      achievementPoints: 5999,
+    })
+    expect(shortGod.status).toBe("unmet")
   })
 
   it("Yu-Scene: User needs ratio 0.70 and the seed ladder uses the corrected ratios", () => {

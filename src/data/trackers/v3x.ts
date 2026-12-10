@@ -32,22 +32,73 @@ export const v3x: TrackerRegistryEntry = {
   rankProgression: "automatic",
   rankRequirementsSource: {
     url: null,
-    title: "Existing registry free text; level and XP are not supported rank metrics",
+    title: "V3X class list already in the registry",
     accessedAt: null,
     sourceLastModified: null,
     verification: "unresolved",
     note:
-      "Class thresholds are level and XP. Neither is a supported rank metric, so the classes stay text-only rather than making a met/unmet claim.",
+      "Structured from the registry's existing class text; the site page was not re-read for this change. Level and XP come from the V3X gamification endpoint.",
   },
   rankUnresolved: [
-    "Level and XP are not supported rank metrics; V3X classes remain text-only.",
+    "The class list was not re-read from the site; thresholds come from the registry text.",
+    "Prestige is shown by the site but is not part of the class thresholds.",
   ],
   userClasses: [
-    { name: "Figurant", requirements: "Level 1, 0 XP" },
-    { name: "Second rôle", requirements: "Level 10, 11 088 XP" },
-    { name: "Tête d'affiche", requirements: "Level 25, 100 128 XP" },
-    { name: "Réalisateur", requirements: "Level 45, 479 248 XP" },
-    { name: "Palme d'Or", requirements: "Level 70, 1 641 648 XP" },
+    {
+      name: "Figurant",
+      requirements: "Level 1, 0 XP",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "v3x-figurant-level", metric: "level", comparison: "gte", requiredValue: 1, scope: "account", label: "At least level 1" },
+          { kind: "numeric", id: "v3x-figurant-xp", metric: "xp", comparison: "gte", requiredValue: 0, scope: "account", label: "At least 0 XP" },
+        ],
+      },
+    },
+    {
+      name: "Second rôle",
+      requirements: "Level 10, 11 088 XP",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "v3x-second-level", metric: "level", comparison: "gte", requiredValue: 10, scope: "account", label: "At least level 10" },
+          { kind: "numeric", id: "v3x-second-xp", metric: "xp", comparison: "gte", requiredValue: 11088, scope: "account", label: "At least 11,088 XP" },
+        ],
+      },
+    },
+    {
+      name: "Tête d'affiche",
+      requirements: "Level 25, 100 128 XP",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "v3x-tete-level", metric: "level", comparison: "gte", requiredValue: 25, scope: "account", label: "At least level 25" },
+          { kind: "numeric", id: "v3x-tete-xp", metric: "xp", comparison: "gte", requiredValue: 100128, scope: "account", label: "At least 100,128 XP" },
+        ],
+      },
+    },
+    {
+      name: "Réalisateur",
+      requirements: "Level 45, 479 248 XP",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "v3x-realisateur-level", metric: "level", comparison: "gte", requiredValue: 45, scope: "account", label: "At least level 45" },
+          { kind: "numeric", id: "v3x-realisateur-xp", metric: "xp", comparison: "gte", requiredValue: 479248, scope: "account", label: "At least 479,248 XP" },
+        ],
+      },
+    },
+    {
+      name: "Palme d'Or",
+      requirements: "Level 70, 1 641 648 XP",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "v3x-palme-level", metric: "level", comparison: "gte", requiredValue: 70, scope: "account", label: "At least level 70" },
+          { kind: "numeric", id: "v3x-palme-xp", metric: "xp", comparison: "gte", requiredValue: 1641648, scope: "account", label: "At least 1,641,648 XP" },
+        ],
+      },
+    },
   ],
   releaseGroups: [],
   bannedGroups: [],

@@ -107,9 +107,9 @@ describe("buildRankGoalSummaries", () => {
     const summaries = buildRankGoalSummaries(
       [
         tracker({
-          registrySlug: "gazellegames",
-          name: "GazelleGames",
-          latestStats: { ...tracker().latestStats!, group: "Amateur" },
+          registrySlug: "c411",
+          name: "C411",
+          latestStats: { ...tracker().latestStats!, group: "Bronze I" },
         }),
       ],
       { "1": { targetRank: "Power User" } },
@@ -117,7 +117,7 @@ describe("buildRankGoalSummaries", () => {
     )
     const summary = summaries[0]
     expect(summary.status).toBe("unsupported")
-    expect(summary.currentRank).toBe("Amateur")
+    expect(summary.currentRank).toBe("Bronze I")
     expect(summary.unmet).toEqual([])
     expect(summary.linkLabel).toBe("Open tracker")
   })
@@ -187,19 +187,19 @@ describe("buildRankGoalSummaries", () => {
     const summary = buildRankGoalSummaries(
       [
         tracker({
-          registrySlug: "v3x",
-          name: "V3X",
-          latestStats: { ...tracker().latestStats!, group: "Figurant" },
+          registrySlug: "c411",
+          name: "C411",
+          latestStats: { ...tracker().latestStats!, group: "Bronze II" },
         }),
       ],
       {},
       NOW
     )[0]
     expect(summary.status).toBe("unsupported")
-    expect(summary.automaticNextRank).toBe("Second rôle")
-    expect(summary.nextRankName).toBe("Second rôle")
+    expect(summary.automaticNextRank).toBe("Bronze III")
+    expect(summary.nextRankName).toBe("Bronze III")
     expect(summary.nextIsTextOnly).toBe(true)
-    expect(summary.nextRankRequirements).toBe("Level 10, 11 088 XP")
+    expect(summary.nextRankRequirements).toBe("20% of the tree")
   })
 
   it("offers only an automatic next rank and target-selection link when no target is saved", () => {
@@ -288,15 +288,15 @@ describe("rank ladder state", () => {
 
   it("summarizes a text-only ladder with no saved target instead of dropping it", () => {
     const summary = only({
-      registrySlug: "gazellegames",
-      name: "GazelleGames",
-      latestStats: { ...tracker().latestStats!, group: "Amateur" },
+      registrySlug: "c411",
+      name: "C411",
+      latestStats: { ...tracker().latestStats!, group: "Bronze II" },
     })
     expect(summary.status).toBe("unsupported")
     expect(summary.ladderState).toBe("next")
-    expect(summary.automaticNextRank).toBe("Gamer")
+    expect(summary.automaticNextRank).toBe("Bronze III")
     expect(summary.nextIsTextOnly).toBe(true)
-    expect(summary.nextRankRequirements).toMatch(/600 achievement points/)
+    expect(summary.nextRankRequirements).toMatch(/20% of the tree/)
     expect(summary.highestAutomatic).toBe(false)
   })
 

@@ -520,3 +520,14 @@ describe("TorrentLeech ladder", () => {
     expect(tl?.rules?.fullRulesMarkdown?.join(" ")).toContain("Registered 10 days")
   })
 })
+
+describe("MyAnonaMouse rules", () => {
+  it("keeps the global ratio and the 72-hour seed window explicit", () => {
+    const mam = getTrackerBySlug("myanonamouse")
+    expect(mam?.rules?.requiredAccountRatio).toBe(1)
+    expect(mam?.rules?.requiredTorrentRatio).toBe(0)
+    expect(mam?.rules?.seedTimeHours).toBe(72)
+    expect(mam?.rules?.fulfillmentPeriodHours).toBe(720)
+    expect(mam?.rules?.fullRulesMarkdown?.join(" ")).toContain("72 hours within 30 days")
+  })
+})

@@ -953,4 +953,20 @@ describe("P35 structured rank requirements", () => {
     })
     expect(uploader.status).toBe("unmet")
   })
+
+  it("IPTorrents: Power User needs 4 weeks, 50 GiB and ratio 1.05", () => {
+    const met = evaluate("iptorrents", "Power User", {
+      accountAgeDays: 28,
+      uploadedBytes: 50 * GiB,
+      accountRatio: 1.05,
+    })
+    expect(met.status).toBe("met")
+
+    const short = evaluate("iptorrents", "Power User", {
+      accountAgeDays: 28,
+      uploadedBytes: 49 * GiB,
+      accountRatio: 1.05,
+    })
+    expect(short.status).toBe("unmet")
+  })
 })

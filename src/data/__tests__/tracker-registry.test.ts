@@ -510,4 +510,13 @@ describe("TorrentLeech ladder", () => {
       "VIP",
     ])
   })
+
+  it("records the public Hit and Run route and the wiki class seed times", () => {
+    const tl = getTrackerBySlug("torrentleech")
+    expect(tl?.rules?.requiredTorrentRatio).toBe(1)
+    expect(tl?.rules?.seedTimeHours).toBe(240)
+    expect(tl?.rules?.satisfactionMode).toBe("any")
+    expect(tl?.rules?.hnrBanLimit).toBe(50)
+    expect(tl?.rules?.fullRulesMarkdown?.join(" ")).toContain("Registered 10 days")
+  })
 })

@@ -57,7 +57,7 @@ export const exoticaz: TrackerRegistryEntry = {
         mode: "all",
         conditions: [
           { kind: "numeric", id: "exz-member-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 7, scope: "account", label: "At least 7 days registered" },
-          { kind: "numeric", id: "exz-member-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 5 * 1024 ** 3, scope: "account", unitReading: "conservative", label: "At least 5 GiB uploaded" },
+          { kind: "numeric", id: "exz-member-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 5 * GiB, scope: "account", unitReading: "conservative", label: "At least 5 GiB uploaded" },
           { kind: "numeric", id: "exz-member-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 1.0, scope: "account", label: "Ratio at least 1.0" },
         ],
       },

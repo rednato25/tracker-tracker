@@ -45,12 +45,14 @@ const GREETING =
   /logged in as\s*<a[^>]*account-details\.php\?id=(\d+)[^>]*>\s*(?:<[^>]+>\s*)*([^<]+)/i
 
 function pageLines(html: string): string[] {
-  const cleaned = html
-    .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, "")
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/(td|tr|div|li|p|th)>/gi, "\n")
-  return parseHtml(cleaned)
-    .text.split("\n")
+  const root = parseHtml(html)
+  for (const el of root.querySelectorAll("script, style")) el.remove()
+  for (const el of root.querySelectorAll("br")) el.replaceWith("\n")
+  for (const el of root.querySelectorAll("td, tr, div, li, p, th")) {
+    el.insertAdjacentHTML("afterend", "\n")
+  }
+  return root.text
+    .split("\n")
     .map((l) => normalizeWhitespace(l))
     .filter(Boolean)
 }

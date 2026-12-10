@@ -14,6 +14,7 @@ export const zerodayfiles: TrackerRegistryEntry = {
   contentCategories: ["Movies", "TV", "Music", "Games", "Apps"],
   language: "English",
   color: "#e0a030",
+  logo: "",
   trackerHubSlug: "",
   statusPageUrl: "",
   rankProgression: "automatic",
@@ -67,6 +68,7 @@ export const zerodayfiles: TrackerRegistryEntry = {
     },
   ],
   releaseGroups: [],
+  bannedGroups: [],
   notableMembers: [],
   rules: {
     minimumRatio: 0,

@@ -14,10 +14,12 @@ export const milkie: TrackerRegistryEntry = {
   contentCategories: ["Movies", "TV"],
   language: "English",
   color: "#f5f0e1",
+  logo: "",
   trackerHubSlug: "",
   statusPageUrl: "",
   userClasses: [],
   releaseGroups: [],
+  bannedGroups: [],
   notableMembers: [],
   rules: {
     minimumRatio: 0,

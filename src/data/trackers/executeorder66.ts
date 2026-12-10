@@ -14,10 +14,12 @@ export const executeorder66: TrackerRegistryEntry = {
   contentCategories: ["Movies", "TV"],
   language: "English",
   color: "#cc0000",
+  logo: "",
   trackerHubSlug: "",
   statusPageUrl: "",
   userClasses: [],
   releaseGroups: [],
+  bannedGroups: [],
   notableMembers: [],
   rules: {
     minimumRatio: 0,

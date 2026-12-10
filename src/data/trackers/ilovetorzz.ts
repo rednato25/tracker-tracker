@@ -14,10 +14,12 @@ export const ilovetorzz: TrackerRegistryEntry = {
   contentCategories: ["Movies", "TV"],
   language: "English",
   color: "#e2457a",
+  logo: "",
   trackerHubSlug: "",
   statusPageUrl: "",
   userClasses: [],
   releaseGroups: [],
+  bannedGroups: [],
   notableMembers: [],
   rules: {
     minimumRatio: 1,

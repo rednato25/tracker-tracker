@@ -531,3 +531,23 @@ describe("MyAnonaMouse rules", () => {
     expect(mam?.rules?.fullRulesMarkdown?.join(" ")).toContain("72 hours within 30 days")
   })
 })
+
+describe("DreadVault and Retro Movies Club rules", () => {
+  it("DreadVault keeps the 120-hour seed time and the 15% HnR buffer", () => {
+    const dv = getTrackerBySlug("dreadvault")
+    expect(dv?.rules?.requiredAccountRatio).toBe(0.7)
+    expect(dv?.rules?.seedTimeHours).toBe(120)
+    expect(dv?.rules?.hnrBanLimit).toBe(3)
+    expect(dv?.rules?.fullRulesMarkdown?.join(" ")).toContain("15% download buffer")
+  })
+
+  it("Retro Movies Club keeps the 48-hour window and the 7-day grace period", () => {
+    const rmc = getTrackerBySlug("retromoviesclub")
+    expect(rmc?.rules?.requiredAccountRatio).toBe(0.4)
+    expect(rmc?.rules?.seedTimeHours).toBe(48)
+    expect(rmc?.rules?.fulfillmentPeriodHours).toBe(168)
+    expect(rmc?.rules?.hnrBanLimit).toBe(3)
+    expect(rmc?.rules?.loginIntervalDays).toBe(0)
+    expect(rmc?.rules?.fullRulesMarkdown?.join(" ")).toContain("7 days from the snatch")
+  })
+})

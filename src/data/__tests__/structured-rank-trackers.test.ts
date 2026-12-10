@@ -969,4 +969,48 @@ describe("P35 structured rank requirements", () => {
     })
     expect(short.status).toBe("unmet")
   })
+
+  it("InfinityHD: Protostar and the Gravity path evaluate their thresholds", () => {
+    const protostar = evaluate("infinityhd", "Protostar", {
+      accountAgeDays: 14,
+      uploadedBytes: 100 * GiB,
+      accountRatio: 0.5,
+      averageSeedTimeSeconds: 7 * DAY,
+    })
+    expect(protostar.status).toBe("met")
+
+    const asteroid = evaluate("infinityhd", "Asteroid", {
+      accountAgeDays: 60,
+      seedSizeBytes: 250 * GiB,
+      accountRatio: 0.6,
+      averageSeedTimeSeconds: 14 * DAY,
+    })
+    expect(asteroid.status).toBe("met")
+
+    const shortBlackHole = evaluate("infinityhd", "Black Hole", {
+      accountAgeDays: 365,
+      seedSizeBytes: 15 * TiB,
+      accountRatio: 1.5,
+      averageSeedTimeSeconds: 90 * DAY,
+    })
+    expect(shortBlackHole.status).toBe("unmet")
+  })
+
+  it("InfinityHD: the Light path carries the unchecked recent-upload condition", () => {
+    const spark = evaluate("infinityhd", "Spark", {
+      accountAgeDays: 30,
+      seedSizeBytes: 100 * GiB,
+      accountRatio: 0.75,
+      uploads: 50,
+    })
+    expect(spark.status).toBe("unknown")
+    expect(spark.progress.unknown).toBeGreaterThan(0)
+  })
+
+  it("InfinityHD: the two paths branch at Protostar", () => {
+    const input = inputFor("infinityhd", {})
+    const result = evaluateRankGoal({ ...input, currentRank: "Protostar" })
+    expect(result.nextRank).toBeNull()
+    expect(result.nextRankReason).toMatch(/branches here/)
+  })
 })

@@ -939,4 +939,18 @@ describe("P35 structured rank requirements", () => {
     expect(result.nextRank).toBeNull()
     expect(result.nextRankReason).toMatch(/branches here/)
   })
+
+  it("TR4KER: the uploader classes need both 7 days and the upload count", () => {
+    const herbe = evaluate("tr4ker", "Uploader en herbe", {
+      accountAgeDays: 7,
+      uploads: 10,
+    })
+    expect(herbe.status).toBe("met")
+
+    const uploader = evaluate("tr4ker", "Uploader", {
+      accountAgeDays: 7,
+      uploads: 99,
+    })
+    expect(uploader.status).toBe("unmet")
+  })
 })

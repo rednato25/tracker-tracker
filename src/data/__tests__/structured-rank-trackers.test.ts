@@ -903,4 +903,40 @@ describe("P35 structured rank requirements", () => {
     const goals = rankDefinitionForSlug("animebytes")?.goals ?? {}
     expect(goals.User).toBeUndefined()
   })
+
+  it("LST: the seedsize and upload paths evaluate from Leech", () => {
+    const goldfish = evaluate("lst", "Goldfish", {
+      accountAgeDays: 30,
+      seedSizeBytes: 100 * GiB,
+      accountRatio: 0.6,
+      averageSeedTimeSeconds: 7 * DAY,
+    })
+    expect(goldfish.status).toBe("met")
+
+    const dolphin = evaluate("lst", "Dolphin", {
+      accountAgeDays: 90,
+      uploadedBytes: 10 * TiB,
+      accountRatio: 1,
+      averageSeedTimeSeconds: 20 * DAY,
+      uploads: 5,
+      seedingCount: 20,
+    })
+    expect(dolphin.status).toBe("met")
+
+    const shortCargo = evaluate("lst", "Cargo Ship", {
+      accountAgeDays: 730,
+      seedSizeBytes: 49 * TiB,
+      accountRatio: 2,
+      averageSeedTimeSeconds: 180 * DAY,
+      seedingCount: 75,
+    })
+    expect(shortCargo.status).toBe("unmet")
+  })
+
+  it("LST: the two paths branch at Leech without a single automatic next class", () => {
+    const input = inputFor("lst", {})
+    const result = evaluateRankGoal({ ...input, currentRank: "Leech" })
+    expect(result.nextRank).toBeNull()
+    expect(result.nextRankReason).toMatch(/branches here/)
+  })
 })

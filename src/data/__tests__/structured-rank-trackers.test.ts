@@ -839,4 +839,36 @@ describe("P35 structured rank requirements", () => {
     })
     expect(shortElite.status).toBe("unmet")
   })
+
+  it("Orpheus: Member and Power User meet the clear thresholds", () => {
+    const member = evaluate("orpheus", "Member", {
+      accountAgeDays: 7,
+      uploadedBytes: 10 * GiB,
+      accountRatio: 0.7,
+    })
+    expect(member.status).toBe("met")
+
+    const power = evaluate("orpheus", "Power User", {
+      accountAgeDays: 14,
+      uploadedBytes: 25 * GiB,
+      accountRatio: 1.05,
+      uploads: 5,
+    })
+    expect(power.status).toBe("met")
+
+    const shortElite = evaluate("orpheus", "Elite", {
+      accountAgeDays: 28,
+      uploadedBytes: 100 * GiB,
+      accountRatio: 1.05,
+      uploads: 49,
+    })
+    expect(shortElite.status).toBe("unmet")
+  })
+
+  it("Orpheus: the unique-group and perfect-FLAC classes stay text-only", () => {
+    const goals = rankDefinitionForSlug("orpheus")?.goals ?? {}
+    expect(goals["Power Torrent Master"]).toBeUndefined()
+    expect(goals["Elite Torrent Master"]).toBeUndefined()
+    expect(goals["Ultimate Torrent Master"]).toBeUndefined()
+  })
 })

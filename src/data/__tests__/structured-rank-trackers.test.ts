@@ -702,4 +702,66 @@ describe("P35 structured rank requirements", () => {
     })
     expect(member.status).toBe("met")
   })
+
+  it("Cathode-Ray.Tube: Retro Rookie and Analog Ace need forum posts too", () => {
+    const rookie = evaluate("cathoderaytube", "Retro Rookie", {
+      accountAgeDays: 28,
+      uploadedBytes: 100 * GiB,
+      accountRatio: 1,
+      forumPosts: 1,
+    })
+    expect(rookie.status).toBe("met")
+
+    const ace = evaluate("cathoderaytube", "Analog Ace", {
+      accountAgeDays: 112,
+      uploadedBytes: 5 * TiB,
+      accountRatio: 1.5,
+      uploads: 5,
+      forumPosts: 20,
+    })
+    expect(ace.status).toBe("met")
+
+    const shortMaster = evaluate("cathoderaytube", "Monochrome Master", {
+      accountAgeDays: 224,
+      uploadedBytes: 15 * TiB,
+      accountRatio: 2,
+      uploads: 15,
+      forumPosts: 29,
+    })
+    expect(shortMaster.status).toBe("unmet")
+  })
+
+  it("Phoenix Project: Power User accepts the uploader or seeder route", () => {
+    const uploader = evaluate("phoenixproject", "Power User", {
+      accountAgeDays: 14,
+      uploadedBytes: 50 * GiB,
+      accountRatio: 1.05,
+      uploads: 5,
+    })
+    expect(uploader.status).toBe("met")
+
+    const seeder = evaluate("phoenixproject", "Power User", {
+      accountAgeDays: 21,
+      uploadedBytes: 1 * TiB,
+      accountRatio: 1.05,
+    })
+    expect(seeder.status).toBe("met")
+
+    const neither = evaluate("phoenixproject", "Power User", {
+      accountAgeDays: 14,
+      uploadedBytes: 50 * GiB,
+      accountRatio: 1.05,
+      uploads: 4,
+    })
+    expect(neither.status).toBe("unmet")
+  })
+
+  it("Phoenix Project: Ultimate Torrent Master accepts the seeder route", () => {
+    const result = evaluate("phoenixproject", "Ultimate Torrent Master", {
+      accountAgeDays: 140,
+      uploadedBytes: 250 * TiB,
+      accountRatio: 1.05,
+    })
+    expect(result.status).toBe("met")
+  })
 })

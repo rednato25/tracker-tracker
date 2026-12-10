@@ -100,9 +100,9 @@ describe("buildRankOverviewMarkdown", () => {
       [
         tracker({
           id: 2,
-          name: "GazelleGames",
-          registrySlug: "gazellegames",
-          latestStats: { ...BASE_STATS, group: "Amateur" },
+          name: "C411",
+          registrySlug: "c411",
+          latestStats: { ...BASE_STATS, group: "Bronze II" },
         }),
       ],
       {},

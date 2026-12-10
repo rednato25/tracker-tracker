@@ -280,4 +280,32 @@ describe("buildRankObservations", () => {
     })
     expect(carpt.seedingPoints).toBeUndefined()
   })
+
+  it("reads GGn achievement points and V3X level and XP", () => {
+    const ggn = buildRankObservations({
+      latestStats: stats(),
+      lastPolledAt: "2026-10-28T11:00:00.000Z",
+      platformType: "ggn",
+      platformMeta: {
+        achievements: {
+          userLevel: "Gamer",
+          nextLevel: "Pro Gamer",
+          totalPoints: 1500,
+          pointsToNextLvl: 600,
+        },
+      },
+      now: NOW,
+    })
+    expect(ggn.achievementPoints?.value).toBe(1500)
+
+    const v3x = buildRankObservations({
+      latestStats: stats(),
+      lastPolledAt: "2026-10-28T11:00:00.000Z",
+      platformType: "v3x",
+      platformMeta: { level: 10, xp: 11088 },
+      now: NOW,
+    })
+    expect(v3x.level?.value).toBe(10)
+    expect(v3x.xp?.value).toBe(11088)
+  })
 })

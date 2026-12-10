@@ -189,15 +189,15 @@ describe("RankOverview", () => {
         trackers: [
           tracker({
             id: 2,
-            name: "GazelleGames",
-            registrySlug: "gazellegames",
-            latestStats: { ...BASE_STATS, group: "Amateur" },
+            name: "C411",
+            registrySlug: "c411",
+            latestStats: { ...BASE_STATS, group: "Bronze I" },
           }),
         ],
         savedGoals: {},
       })
     )
-    expect(screen.getByText("Next automatic class: Gamer")).toBeInTheDocument()
+    expect(screen.getByText("Next automatic class: Bronze II")).toBeInTheDocument()
     expect(
       screen.getByText("No requirements listed for this class.")
     ).toBeInTheDocument()
@@ -213,9 +213,9 @@ describe("RankOverview", () => {
           tracker(),
           tracker({
             id: 2,
-            name: "GazelleGames",
-            registrySlug: "gazellegames",
-            latestStats: { ...BASE_STATS, group: "Amateur" },
+            name: "C411",
+            registrySlug: "c411",
+            latestStats: { ...BASE_STATS, group: "Bronze I" },
           }),
           tracker({ id: 3, name: "Custom", registrySlug: null }),
         ],
@@ -237,7 +237,7 @@ describe("RankOverview", () => {
     const sections = document.querySelectorAll("[data-rank-overview-tracker]")
     expect(sections).toHaveLength(1)
     expect(sections[0]).toHaveAttribute("data-rank-overview-tracker", "2")
-    expect(screen.getByText("Next automatic class: Gamer")).toBeInTheDocument()
+    expect(screen.getByText("Next automatic class: Bronze II")).toBeInTheDocument()
 
     await user.click(pill("none"))
     expect(screen.getByText("No class ladder for this tracker")).toBeInTheDocument()

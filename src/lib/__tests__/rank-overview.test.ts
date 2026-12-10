@@ -255,22 +255,22 @@ describe("buildRankOverviews", () => {
       [
         tracker({
           id: 3,
-          name: "GazelleGames",
-          registrySlug: "gazellegames",
-          latestStats: { ...BASE_STATS, group: "Amateur" },
+          name: "C411",
+          registrySlug: "c411",
+          latestStats: { ...BASE_STATS, group: "Bronze II" },
         }),
       ],
       {},
       NOW
     )
-    expect(overview.currentClass).toBe("Amateur")
-    expect(overview.targetClass).toBe("Gamer")
+    expect(overview.currentClass).toBe("Bronze II")
+    expect(overview.targetClass).toBe("Bronze III")
     expect(overview.targetKind).toBe("automatic")
     expect(overview.hasStructuredRules).toBe(false)
     expect(overview.conditions).toEqual([])
-    expect(overview.ruleText).toContain("600 achievement points")
+    expect(overview.ruleText).toContain("20% of the tree")
     expect(overview.source.verification).toBe("missing")
-    expect(overview.classes.map((userClass) => userClass.name)).toContain("Amateur")
+    expect(overview.classes.map((userClass) => userClass.name)).toContain("Bronze I")
   })
 
   it("keeps an active tracker with no registry entry or stats instead of dropping it", () => {

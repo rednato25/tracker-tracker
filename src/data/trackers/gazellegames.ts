@@ -29,36 +29,88 @@ export const gazellegames: TrackerRegistryEntry = {
   statusPageUrl: "https://ggn.trackerstatus.info/",
 
   // ── Community ───────────────────────────────────────────────────────
+  // The class list was already in the registry; this structures it now that
+  // the GGn achievement total is a rank observation.
+  rankProgression: "automatic",
+  rankRequirementsSource: {
+    url: null,
+    title: "GazelleGames class list already in the registry",
+    accessedAt: null,
+    sourceLastModified: null,
+    verification: "unresolved",
+    note:
+      "Structured from the registry's existing class text; the site page was not re-read for this change. Achievement points come from the GGn API's achievements.totalPoints.",
+  },
+  rankUnresolved: [
+    "The class list was not re-read from the site; thresholds come from the registry text.",
+    "Only achievement points gate the class; the listed perks are not promotion conditions.",
+  ],
   userClasses: [
     { name: "Amateur", requirements: "Default starting class" },
     {
       name: "Gamer",
       requirements:
         "600 achievement points. Invites, requests, collections, Top 10, peerlists, mass downloader",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "ggn-gamer-points", metric: "achievementPoints", comparison: "gte", requiredValue: 600, scope: "account", label: "At least 600 achievement points" },
+        ],
+      },
     },
     {
       name: "Pro Gamer",
       requirements:
         "1,200 achievement points. Edit unchecked groups, external links, item trading, inactivity immunity",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "ggn-pro-points", metric: "achievementPoints", comparison: "gte", requiredValue: 1200, scope: "account", label: "At least 1,200 achievement points" },
+        ],
+      },
     },
     {
       name: "Elite Gamer",
       requirements:
         "2,100 achievement points. Edit any group/torrent/collection, delete tags, H&R immunity, contests",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "ggn-elite-points", metric: "achievementPoints", comparison: "gte", requiredValue: 2100, scope: "account", label: "At least 2,100 achievement points" },
+        ],
+      },
     },
     {
       name: "Legendary Gamer",
       requirements: "3,000 achievement points. Full site log, site statistics, 2 invites/month",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "ggn-legendary-points", metric: "achievementPoints", comparison: "gte", requiredValue: 3000, scope: "account", label: "At least 3,000 achievement points" },
+        ],
+      },
     },
     {
       name: "Master Gamer",
       requirements:
         "4,200 achievement points. Delete/recover collections, re-seed requests, item statistics, 2 invites/month (max 4)",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "ggn-master-points", metric: "achievementPoints", comparison: "gte", requiredValue: 4200, scope: "account", label: "At least 4,200 achievement points" },
+        ],
+      },
     },
     {
       name: "Gaming God",
       requirements:
         "6,000 achievement points. Unlimited invites, torrent bump tool, IRC auto-voice",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "ggn-god-points", metric: "achievementPoints", comparison: "gte", requiredValue: 6000, scope: "account", label: "At least 6,000 achievement points" },
+        ],
+      },
     },
   ],
   releaseGroups: [],

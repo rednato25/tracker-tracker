@@ -11,10 +11,12 @@ import type {
   CzteamPlatformMeta,
   DigitalCorePlatformMeta,
   FileListPlatformMeta,
+  GGnPlatformMeta,
   MamPlatformMeta,
   MteamPlatformMeta,
   PortugasPlatformMeta,
   TorrentleechPlatformMeta,
+  V3xPlatformMeta,
 } from "@/types/tracker-stats"
 
 export const RANK_OBSERVATION_STALE_MS = 24 * 60 * 60 * 1000
@@ -103,6 +105,25 @@ export function buildRankObservations(input: RankObservationSource): RankObserva
   }
   if (seedSizeBytes !== null) {
     observations.seedSizeBytes = { value: seedSizeBytes, freshness, source, observedAt }
+  }
+
+  if (input.platformType === "ggn") {
+    const points = metaNumber((meta as GGnPlatformMeta | null)?.achievements?.totalPoints)
+    if (points !== null) {
+      observations.achievementPoints = { value: points, freshness, source, observedAt }
+    }
+  }
+
+  if (input.platformType === "v3x") {
+    const v3x = meta as V3xPlatformMeta | null
+    const level = metaNumber(v3x?.level)
+    if (level !== null) {
+      observations.level = { value: level, freshness, source, observedAt }
+    }
+    const xp = metaNumber(v3x?.xp)
+    if (xp !== null) {
+      observations.xp = { value: xp, freshness, source, observedAt }
+    }
   }
 
   if (input.platformType === "carpt") {

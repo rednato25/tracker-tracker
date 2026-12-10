@@ -559,4 +559,32 @@ describe("P35 structured rank requirements", () => {
       entry?.userClasses.find((userClass) => userClass.name === "Seeder")?.structured
     ).toBeDefined()
   })
+
+  it("Blutopia: the upload and seeder tracks evaluate from User", () => {
+    const upload = evaluate("blutopia", "BluUser", {
+      accountAgeDays: 30,
+      uploadedBytes: 1 * TiB,
+    })
+    expect(upload.status).toBe("met")
+
+    const seeder = evaluate("blutopia", "BluSeeder", {
+      accountAgeDays: 30,
+      seedSizeBytes: 5 * TiB,
+      averageSeedTimeSeconds: 30 * DAY,
+    })
+    expect(seeder.status).toBe("met")
+
+    const shortLegend = evaluate("blutopia", "BluLegend", {
+      accountAgeDays: 30,
+      uploadedBytes: 49 * TiB,
+    })
+    expect(shortLegend.status).toBe("unmet")
+  })
+
+  it("Blutopia: the two tracks branch at User without a single automatic next class", () => {
+    const input = inputFor("blutopia", {})
+    const result = evaluateRankGoal({ ...input, currentRank: "User" })
+    expect(result.nextRank).toBeNull()
+    expect(result.nextRankReason).toMatch(/branches here/)
+  })
 })

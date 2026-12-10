@@ -2,6 +2,9 @@
 
 import type { TrackerRegistryEntry } from "@/data/tracker-registry"
 
+const TiB = 1024 ** 4
+const DAY = 86_400
+
 export const blutopia: TrackerRegistryEntry = {
   // ── Identity ────────────────────────────────────────────────────────
   slug: "blutopia",
@@ -31,6 +34,34 @@ export const blutopia: TrackerRegistryEntry = {
   announceHosts: ["blutopia.cc"],
 
   // ── Community ───────────────────────────────────────────────────────
+  // The class list was already in the registry; this structures it without a
+  // fresh site read. Upload and seeder classes are parallel tracks from User.
+  rankProgression: "automatic",
+  rankRequirementsSource: {
+    url: null,
+    title: "Blutopia class list already in the registry",
+    accessedAt: null,
+    sourceLastModified: null,
+    verification: "unresolved",
+    note:
+      "Structured from the registry's existing class text; the site page was not re-read for this change. The upload and seeder tracks are parallel from User.",
+  },
+  rankPaths: [
+    {
+      id: "upload",
+      label: "Upload path",
+      description: "Uploaded bytes and account age",
+    },
+    {
+      id: "seeder",
+      label: "Seeder path",
+      description: "Seed size, account age and average seed time",
+    },
+  ],
+  rankUnresolved: [
+    "The class list was not re-read from the site; thresholds come from the registry text.",
+    "Staff-assigned classes are outside the earned ladder.",
+  ],
   userClasses: [
     // Dynamic. activity-based
     {
@@ -42,42 +73,118 @@ export const blutopia: TrackerRegistryEntry = {
       name: "User",
       requirements:
         "Upload ≥ 0 B, ratio above minimum. 3 download slots. Starts with 50 GiB upload credit",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "blu-user-ratio", metric: "accountRatio", comparison: "gte", requiredValue: 0.4, scope: "account", label: "Ratio at least 0.4" },
+        ],
+      },
     },
-    { name: "BluUser", requirements: "Upload ≥ 1 TiB, age ≥ 30 days. 5 download slots" },
+    {
+      name: "BluUser",
+      path: "upload",
+      requirements: "Upload ≥ 1 TiB, age ≥ 30 days. 5 download slots",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "blu-user-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 1 * TiB, scope: "account", label: "At least 1 TiB uploaded" },
+          { kind: "numeric", id: "blu-user-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 30, scope: "account", label: "At least 30 days registered" },
+        ],
+      },
+    },
     {
       name: "BluMaster",
+      path: "upload",
       requirements: "Upload ≥ 5 TiB, age ≥ 60 days. 10 download slots, invite sending",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "blu-master-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 5 * TiB, scope: "account", label: "At least 5 TiB uploaded" },
+          { kind: "numeric", id: "blu-master-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 60, scope: "account", label: "At least 60 days registered" },
+        ],
+      },
     },
     {
       name: "BluExtremist",
+      path: "upload",
       requirements:
         "Upload ≥ 20 TiB, age ≥ 90 days. Auto torrent approval, invite forums, 15 download slots",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "blu-extremist-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 20 * TiB, scope: "account", label: "At least 20 TiB uploaded" },
+          { kind: "numeric", id: "blu-extremist-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 90, scope: "account", label: "At least 90 days registered" },
+        ],
+      },
     },
     {
       name: "BluLegend",
+      path: "upload",
       requirements:
         "Upload ≥ 50 TiB, age ≥ 180 days. Auto torrent approval, invite forums, 20 download slots",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "blu-legend-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 50 * TiB, scope: "account", label: "At least 50 TiB uploaded" },
+          { kind: "numeric", id: "blu-legend-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 180, scope: "account", label: "At least 180 days registered" },
+        ],
+      },
     },
     {
       name: "Blutopian",
+      path: "upload",
       requirements:
         "Upload ≥ 100 TiB, age ≥ 365 days. H&R immune, global freeleech, 25 download slots",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "blu-topian-upload", metric: "uploadedBytes", comparison: "gte", requiredValue: 100 * TiB, scope: "account", label: "At least 100 TiB uploaded" },
+          { kind: "numeric", id: "blu-topian-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 365, scope: "account", label: "At least 365 days registered" },
+        ],
+      },
     },
     // Dynamic. seeder track
     {
       name: "BluSeeder",
+      path: "seeder",
       requirements:
         "Seed size ≥ 5 TiB, age ≥ 30 days, avg seedtime ≥ 30 days. H&R immune, 25 download slots",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "blu-seeder-size", metric: "seedSizeBytes", comparison: "gte", requiredValue: 5 * TiB, scope: "account", label: "Seed size at least 5 TiB" },
+          { kind: "numeric", id: "blu-seeder-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 30, scope: "account", label: "At least 30 days registered" },
+          { kind: "numeric", id: "blu-seeder-seedtime", metric: "averageSeedTimeSeconds", comparison: "gte", requiredValue: 30 * DAY, scope: "account", label: "Average seed time at least 30 days" },
+        ],
+      },
     },
     {
       name: "BluCollector",
+      path: "seeder",
       requirements:
         "Seed size ≥ 10 TiB, age ≥ 60 days, avg seedtime ≥ 60 days. H&R immune, global freeleech, 75 download slots",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "blu-collector-size", metric: "seedSizeBytes", comparison: "gte", requiredValue: 10 * TiB, scope: "account", label: "Seed size at least 10 TiB" },
+          { kind: "numeric", id: "blu-collector-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 60, scope: "account", label: "At least 60 days registered" },
+          { kind: "numeric", id: "blu-collector-seedtime", metric: "averageSeedTimeSeconds", comparison: "gte", requiredValue: 60 * DAY, scope: "account", label: "Average seed time at least 60 days" },
+        ],
+      },
     },
     {
       name: "BluArchivist",
+      path: "seeder",
       requirements:
         "Seed size ≥ 20 TiB, age ≥ 90 days, avg seedtime ≥ 90 days. H&R immune, global freeleech, global 2x upload, 150 download slots",
+      structured: {
+        mode: "all",
+        conditions: [
+          { kind: "numeric", id: "blu-archivist-size", metric: "seedSizeBytes", comparison: "gte", requiredValue: 20 * TiB, scope: "account", label: "Seed size at least 20 TiB" },
+          { kind: "numeric", id: "blu-archivist-age", metric: "accountAgeDays", comparison: "gte", requiredValue: 90, scope: "account", label: "At least 90 days registered" },
+          { kind: "numeric", id: "blu-archivist-seedtime", metric: "averageSeedTimeSeconds", comparison: "gte", requiredValue: 90 * DAY, scope: "account", label: "Average seed time at least 90 days" },
+        ],
+      },
     },
     // Staff-assigned
     {

@@ -493,17 +493,18 @@ function makeRequest(
   backupPassword?: string,
   dryRun?: boolean
 ): Request {
+  const json = JSON.stringify(payload)
   const formData = new FormData()
-  formData.append(
-    "file",
-    new Blob([JSON.stringify(payload)], { type: "application/json" }),
-    "backup.json"
-  )
+  formData.append("file", new Blob([json], { type: "application/json" }), "backup.json")
   formData.append("masterPassword", masterPassword)
   if (backupPassword !== undefined) formData.append("backupPassword", backupPassword)
   if (dryRun !== undefined) formData.append("dryRun", String(dryRun))
 
-  const req = new Request("http://localhost/api/settings/backup/restore", { method: "POST" })
+  // A browser always sends the body's size, and the route refuses a request without one.
+  const req = new Request("http://localhost/api/settings/backup/restore", {
+    method: "POST",
+    headers: { "content-length": String(json.length) },
+  })
   // Node's Request has no working formData() here, same trick as security.test.ts.
   req.formData = vi.fn().mockResolvedValue(formData)
   return req
@@ -1457,6 +1458,33 @@ describe("POST /api/settings/backup/restore — auth gate", () => {
     expect(res.status).toBe(401)
     expect(db.select).not.toHaveBeenCalled()
     expect(db.transaction).not.toHaveBeenCalled()
+  })
+
+  it("requires Content-Length before reading the body", async () => {
+    vi.mocked(authenticate).mockResolvedValue({ encryptionKey: "ab".repeat(32) })
+    const formData = vi.fn()
+    const req = new Request("http://localhost/api/settings/backup/restore", { method: "POST" })
+    req.formData = formData
+
+    const res = await POST(req)
+
+    expect(res.status).toBe(411)
+    expect(formData).not.toHaveBeenCalled()
+  })
+
+  it("refuses a second restore while one is already running", async () => {
+    vi.mocked(authenticate).mockResolvedValue({ encryptionKey: "ab".repeat(32) })
+    const g = globalThis as { __restoreRunning?: boolean }
+    g.__restoreRunning = true
+    const req = makeRequest({}, PASSWORD)
+
+    try {
+      const res = await POST(req)
+      expect(res.status).toBe(409)
+      expect(req.formData).not.toHaveBeenCalled()
+    } finally {
+      g.__restoreRunning = false
+    }
   })
 })
 

@@ -15,7 +15,7 @@ Customize Tracker Tracker via environment variables, volumes, ports, reverse pro
 
 | Variable            | Description                                                                                                               |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `SESSION_SECRET`    | Protects your session cookies. Minimum 32 characters. Generate with `openssl rand -base64 48`.                            |
+| `SESSION_SECRET`    | Signs session cookies and wraps your encryption key. Minimum 32 characters. Generate with `openssl rand -base64 48`. Never change it after setup, because [password recovery](../reference/password-recovery.md) needs the original value. |
 | `POSTGRES_PASSWORD` | Password for the PostgreSQL container. Generate with `openssl rand -base64 24`. Skip this if you're using `DATABASE_URL`. |
 
 ### Optional
@@ -33,6 +33,7 @@ Customize Tracker Tracker via environment variables, volumes, ports, reverse pro
 | `TZ`             | `UTC`                | Timezone for scheduled tasks and log timestamps (e.g. `America/Chicago`, `Europe/London`).                                                                      |
 | `LOG_LEVEL`      | `info`               | Log verbosity. Options: `error`, `warn`, `info`, `debug`.                                                                                                       |
 | `LOG_FILE`       | _(none)_             | Write logs to disk at this container path (e.g. `/data/logs/tracker-tracker.log`).                                                                              |
+| `DISABLE_LOGIN_LOCKOUT` | _(unset)_     | Set `true` to stop failed-attempt lockouts being enforced while you get back in. A successful login clears the failed attempts. Unset it again afterwards. See [HTTP 429](../troubleshooting.md#http-429-too-many-failed-login-attempts). |
 
 !!! info "Settings vs environment variables"
     Day-to-day options (polling interval, privacy mode, proxy config, backup schedule, lockout policy) live in the app under **Settings**. Environment variables control infrastructure: database, ports, logging.
@@ -44,7 +45,7 @@ Customize Tracker Tracker via environment variables, volumes, ports, reverse pro
 | Host path                    | Container path                    | Purpose                                                           |
 | ---------------------------- | --------------------------------- | ----------------------------------------------------------------- |
 | `./data`                     | `/data`                           | App data (`backups/` and `logs/`).                                |
-| `./data/backups`             | `/data/backups`                   | Scheduled backups.                                                |
+| `./data/backups`             | `/data/backups`                   | Manual and scheduled backups.                                     |
 | `./data/logs`                | `/data/logs`                      | Logs when you set `LOG_FILE`.                                     |
 | `pgdata` (named volume)      | `/var/lib/postgresql/data`        | PostgreSQL data. Docker manages it, so don't use a network drive. |
 | `./postgres/postgresql.conf` | `/etc/postgresql/postgresql.conf` | Custom PostgreSQL config. Required for the bundled database.      |
@@ -114,6 +115,12 @@ server {
 ```
 
 === "Caddy"
+
+```caddyfile title="Caddyfile"
+trackertracker.example.com {
+    reverse_proxy 127.0.0.1:3000
+}
+```
 
 === "Traefik"
 

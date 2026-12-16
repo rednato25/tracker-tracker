@@ -27,9 +27,9 @@ The proxy type controls how traffic reaches the proxy server. SOCKS5 uses tunnel
     Tracker Tracker sends the tracker's hostname to the proxy with every proxy type, so the proxy looks it up and your DNS provider never sees it. A SOCKS5 proxy that only accepts IP addresses won't work.
 
 !!! info "What the tracker sees"
-    Requests to a tracker's JSON API identify Tracker Tracker with a `User-Agent` of `tracker-tracker/<major>.<minor>`, such as `tracker-tracker/2.10`. Some trackers reject requests that carry no User-Agent at all, which is why one is always sent. The patch version is left off on purpose, so the string is not distinctive enough to link your accounts across several trackers sharing one proxy exit IP.
+    Requests to a tracker's JSON API, and to trackers where Tracker Tracker logs in with your password (FileIplay, TorrentLeech, Luminance), identify Tracker Tracker with a `User-Agent` of `tracker-tracker/<major>.<minor>`, such as `tracker-tracker/2.10`. Some trackers reject requests that carry no User-Agent at all, which is why one is always sent. The patch version is left off on purpose, so the string is not distinctive enough to link your accounts across several trackers sharing one proxy exit IP.
 
-    Trackers read with copied browser cookies (AvistaZ, IPTorrents) send that browser's own User-Agent instead, matching the session the cookies belong to.
+    Trackers read with copied browser cookies send that browser's own User-Agent instead, matching the session the cookies belong to. This applies to examples such as AvistaZ, IPTorrents, and a Luminance account added with a session cookie, among others.
 
 ## Setup
 
@@ -76,4 +76,4 @@ The host field accepts:
 - IPv4 addresses: `192.0.2.1`
 - IPv6 addresses: `[2001:db8::1]` (bracket notation supported)
 
-Do not include a protocol prefix (`http://`, `socks5://`) in the host field.
+Do not include a protocol prefix (`http://`, `socks5://`) in the host field. Put the port in the **Port** field, not after the host.

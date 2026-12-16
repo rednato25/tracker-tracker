@@ -23,7 +23,7 @@ Every secret in your instance (tracker API tokens, download client
 credentials, notification webhook configs, your TOTP secret) is encrypted with
 a key derived from your master password and `app_settings.encryption_salt`.
 
-So this, which is the first thing everyone tries, is destructive:
+Editing the password hash by hand is destructive:
 
 ```sql
 -- ✗ NEVER DO THIS
@@ -105,6 +105,8 @@ Same as the dry run, then commits it in one transaction:
   locked out when you try to log in
 - `encrypted_scheduler_key` re-wrapped around the new key, so polling survives
   the next restart
+- every read-only integration token revoked; a failed recovery rolls that
+  revocation back with the rest of the transaction
 
 Restart the app afterwards so the scheduler picks up the new key:
 
@@ -112,22 +114,13 @@ Restart the app afterwards so the scheduler picks up the new key:
 docker compose restart tracker-tracker-app
 ```
 
-!!! danger "Sign out everywhere else before entering any new secrets"
+!!! info "Other devices are signed out"
 
-    A reset does **not** invalidate sessions that were already open, and the
-    restart does not either. Sessions are self-contained tokens that carry the
-    old master key inside them, sealed with `SESSION_SECRET`, which the reset
-    deliberately leaves alone so that recovery stays possible at all.
-
-    So a browser still signed in from before the reset keeps working, and keeps
-    using the **old** key. Any secret you save from it (a tracker API token, a
-    proxy password) is encrypted under a key that no longer exists anywhere,
-    and nothing can read it back. That is the same permanent loss this tool
-    exists to prevent.
-
-    Clear the `tt_session` cookie on every other device, or simply sign out of
-    each one, then log back in with the new password. The session you create
-    after the reset is fine.
+    Every session carries a fingerprint of the password hash and encryption
+    salt, and the app checks it on each request. The reset replaces
+    `password_hash`, so a browser that was signed in before it is refused on its
+    next request, with or without the restart. Sign in again with the new
+    password on each device.
 
 ---
 
@@ -143,7 +136,7 @@ docker compose restart tracker-tracker-app
 
 !!! warning "`--password` is visible to other processes"
 
-    A password passed on the command line lands in your shell history, and for the
+    A password passed on the command line ends up in your shell history, and for the
     lifetime of the process it is readable in `ps` and `/proc/<pid>/cmdline` by
     anything else running in that container. Use the interactive prompt unless you
     are scripting this.
@@ -157,7 +150,7 @@ be stopped at the TOTP prompt. If your authenticator is gone as well:
 docker exec -it tracker-tracker-app tt-recover --apply --disable-totp
 ```
 
-Set 2FA up again from **Settings → Security** once you are back in.
+Set 2FA up again from **Settings → General** once you are back in.
 
 ---
 
@@ -182,8 +175,8 @@ key was cleared, or start fresh and re-enter your secrets.
 ### `SESSION_SECRET` is missing, short, or was rotated
 
 `SESSION_SECRET` is the only thing that can unwrap the master key. Check the
-value in your compose file and any `.env` it reads. If the old value is genuinely
-gone, so is the recovery path.
+value in your compose file and any `.env` it reads. If the old value is gone, so
+is the recovery path.
 
 ### The key unwraps but decrypts nothing
 
@@ -206,8 +199,8 @@ so the tool stops.
   byte-identically, so the evidence that a lockdown happened is not quietly
   erased.
 - **Blank-by-design credentials.** A qBittorrent client configured with
-  "bypass authentication for clients on localhost" has genuinely empty
-  credentials stored as real ciphertext. Those are re-keyed like any other value,
+  "bypass authentication for clients on localhost" has empty credentials stored
+  as real ciphertext. Those are re-keyed like any other value,
   not collapsed to empty strings.
 
 ---

@@ -6,6 +6,7 @@ import type { PlatformMeta, TrackerSummary } from "@/types/api"
 const NOW = new Date("2026-10-28T12:00:00.000Z")
 const GIB = 1024 ** 3
 const TIB = 1024 ** 4
+const DAY_SECONDS = 86_400
 
 function tracker(overrides: Partial<TrackerSummary> = {}): TrackerSummary {
   return {
@@ -90,6 +91,42 @@ describe("buildRankGoalSummaries", () => {
     expect(summaries[0].unknown.length).toBeGreaterThan(0)
     expect(summaries[0].unmet).toEqual([])
     expect(summaries[0].metCount).toBeGreaterThan(0)
+  })
+
+  it("puts unmet and unknown requirements above met ones", () => {
+    const summaries = buildRankGoalSummaries(
+      [
+        tracker({
+          registrySlug: "onlyencodes",
+          name: "OnlyEncodes",
+          latestStats: {
+            ...tracker().latestStats!,
+            group: "Trailblazer",
+            uploadedBytes: String(2 * TIB),
+            ratio: 2,
+            ratioIsInfinite: false,
+          },
+        }),
+      ],
+      { "1": { targetRank: "Eternal" } },
+      NOW,
+      {
+        "1": {
+          averageSeedTimeSeconds: {
+            value: DAY_SECONDS,
+            unit: "days",
+            enteredAt: "2026-10-28",
+          },
+        },
+      }
+    )
+    expect(summaries[0].bars.map((bar) => bar.status)).toEqual([
+      "unmet",
+      "unknown",
+      "met",
+      "met",
+      "met",
+    ])
   })
 
   it("shows an unknown current rank without inventing one", () => {

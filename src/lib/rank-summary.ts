@@ -110,6 +110,15 @@ function flattenConditions(result: RankGroupResult | null): RankConditionResult[
   )
 }
 
+// The card shows only the first few bars. Keep blockers and unchecked
+// requirements above the ones already satisfied, so the visible rows answer
+// what still needs work.
+const BAR_STATUS_ORDER: Record<RankGoalStatus, number> = {
+  unmet: 0,
+  unknown: 1,
+  met: 2,
+}
+
 function summarizeBars(result: RankGroupResult | null): RankSummaryBar[] {
   return flattenConditions(result)
     .filter(
@@ -129,6 +138,7 @@ function summarizeBars(result: RankGroupResult | null): RankSummaryBar[] {
       status: condition.status,
       metric: condition.metric as RankMetric,
     }))
+    .sort((a, b) => BAR_STATUS_ORDER[a.status] - BAR_STATUS_ORDER[b.status])
 }
 
 function shortMetricLabel(bar: RankSummaryBar): string {

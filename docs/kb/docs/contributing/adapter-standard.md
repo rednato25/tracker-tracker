@@ -15,7 +15,7 @@ most new sites need a data file and no code at all.
 
 An adapter turns one tracker **protocol** into a `TrackerStats`. It is not the place for facts
 about a site. Those live in `src/data/trackers/`, one file per site, as plain data: name, URL,
-ratio rules, user classes, content categories, logo. That folder holds 77 entries (65 active trackers and 12 drafts) plus
+content categories, logo. That folder holds 77 entries (65 active trackers and 12 drafts) plus
 `_template.ts` and the `index.ts` barrel.
 
 **One adapter usually serves many sites.** `unit3d` serves 24, `gazelle` 8, `avistaz` 5,

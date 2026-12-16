@@ -15,7 +15,7 @@ Tracker Tracker runs in Docker. Use Docker Compose to get it up and running.
 That's it. Nothing else to install.
 
 !!! info "Architecture support"
-    We build for **linux/amd64** and **linux/arm64**, so you're covered on x86-64 servers, Raspberry Pi 4/5, and Apple Silicon in Linux VMs. Docker grabs the right one automatically.
+    The published fork image is built for **linux/amd64** only. On arm64, build the Dockerfile locally or use an image that supports your platform.
 
 ---
 
@@ -28,8 +28,8 @@ mkdir tracker-tracker && cd tracker-tracker
 ## Step 2. Download the compose file and env template
 
 ```bash
-curl -LO https://raw.githubusercontent.com/jordanlambrecht/tracker-tracker/main/docker-compose.yml
-curl -L https://raw.githubusercontent.com/jordanlambrecht/tracker-tracker/main/.env.example -o .env
+curl -LO https://raw.githubusercontent.com/rednato25/tracker-tracker/main/docker-compose.yml
+curl -L https://raw.githubusercontent.com/rednato25/tracker-tracker/main/.env.example -o .env
 ```
 
 Or create them manually by copying the examples below.
@@ -85,7 +85,7 @@ docker run -d \
     -e DATABASE_URL="postgresql://postgres:yourpassword@your-postgres-host:5432/tracker_tracker" \
     -e SESSION_SECRET="your-session-secret-minimum-32-chars" \
     -e TZ="America/Chicago" \
-    ghcr.io/jordanlambrecht/tracker-tracker:latest
+    ghcr.io/rednato25/tracker-tracker:latest
 ```
 
 Point `DATABASE_URL` to your PostgreSQL 18 instance. The app applies the reviewed
@@ -124,20 +124,19 @@ On first visit you'll be redirected to `/setup` to create your account. See [Fir
 
 ## Image registries
 
-Both registries have the same image. Use whichever you prefer:
+The fork image is published to GitHub Container Registry:
 
-| Registry                  | Image                                            |
-| ------------------------- | ------------------------------------------------ |
-| GitHub Container Registry | `ghcr.io/jordanlambrecht/tracker-tracker:latest` |
-| Docker Hub                | `jordyjordy/tracker-tracker:latest`              |
+| Registry                  | Image                                           |
+| ------------------------- | ----------------------------------------------- |
+| GitHub Container Registry | `ghcr.io/rednato25/tracker-tracker:latest`      |
 
-Pin a specific version if you want predictable updates:
+Pin a commit build for predictable updates:
 
 ```bash
-ghcr.io/jordanlambrecht/tracker-tracker:2.1.1
+ghcr.io/rednato25/tracker-tracker:sha-<commit>
 ```
 
-Check the [CHANGELOG](https://github.com/jordanlambrecht/tracker-tracker/blob/main/CHANGELOG.md) before upgrading.
+Check the [CHANGELOG](https://github.com/rednato25/tracker-tracker/blob/main/CHANGELOG.md) before upgrading.
 
 ---
 

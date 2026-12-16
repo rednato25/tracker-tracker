@@ -118,7 +118,7 @@ Add labels to the app service in `docker-compose.yml`:
 ```yaml title="docker-compose.yml (app service labels)"
 services:
     tracker-tracker-app:
-    image: ghcr.io/jordanlambrecht/tracker-tracker:latest
+    image: ghcr.io/rednato25/tracker-tracker:latest
     restart: unless-stopped
     container_name: tracker-tracker-app
     labels:
@@ -166,15 +166,15 @@ schema change, and an older image that runs `drizzle-kit push --force` is not a
 safe rollback.
 
 !!! tip "Read the changelog first"
-    Check the [CHANGELOG](https://github.com/jordanlambrecht/tracker-tracker/blob/main/CHANGELOG.md) before upgrading, especially major versions, which may break backups or environment variables.
+    Check the [CHANGELOG](https://github.com/rednato25/tracker-tracker/blob/main/CHANGELOG.md) before upgrading, especially major versions, which may break backups or environment variables.
 
-Pin a version by editing `docker-compose.yml`:
+Pin a commit build by editing `docker-compose.yml`:
 
 ```bash
 # Change:
-image: ghcr.io/jordanlambrecht/tracker-tracker:latest
+image: ghcr.io/rednato25/tracker-tracker:latest
 # To:
-image: ghcr.io/jordanlambrecht/tracker-tracker:2.1.1
+image: ghcr.io/rednato25/tracker-tracker:sha-<commit>
 ```
 
 Then run `docker compose pull && docker compose up -d`.

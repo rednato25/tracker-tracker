@@ -1,9 +1,9 @@
 # docs/kb/mkdocs.yml
 site_name: Tracker Tracker Docs
 site_description: Documentation for the self-hosted private tracker stats dashboard
-site_url: https://jordanlambrecht.github.io/tracker-tracker/
-repo_url: https://github.com/jordanlambrecht/tracker-tracker
-repo_name: jordanlambrecht/tracker-tracker
+site_url: https://rednato25.github.io/tracker-tracker/
+repo_url: https://github.com/rednato25/tracker-tracker
+repo_name: rednato25/tracker-tracker
 edit_uri: edit/main/docs/kb/docs/
 
 theme:

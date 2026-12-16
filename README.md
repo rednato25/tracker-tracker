@@ -1,20 +1,31 @@
-![CI](https://github.com/jordanlambrecht/tracker-tracker/actions/workflows/ci.yml/badge.svg)
-![Version](https://img.shields.io/github/package-json/v/jordanlambrecht/tracker-tracker)
+![CI](https://github.com/rednato25/tracker-tracker/actions/workflows/ci.yml/badge.svg)
+![Version](https://img.shields.io/github/package-json/v/rednato25/tracker-tracker)
 ![Self-Hosted](https://img.shields.io/badge/self--hosted-Docker-2496ed)
 
-[![Documentation](https://img.shields.io/badge/Documentation-→-00d4ff)](https://jordanlambrecht.github.io/tracker-tracker/)
+[![Documentation](https://img.shields.io/badge/Documentation-→-00d4ff)](https://rednato25.github.io/tracker-tracker/)
 
 <p align="center">
   <img src="public/img/trackerTracker_logo.svg" alt="Tracker Tracker" width="400" />
 </p>
 
-Self-hosted dashboard for monitoring private tracker stats over time. Track upload, download, ratio, buffer, seedbonus, and rank across all your trackers from one place.
+Self-hosted dashboard for monitoring private tracker stats over time. Track upload, download, ratio, buffer, seedbonus, rank, and account health across all your trackers from one place.
+
+This is the active **rednato25 fork** of Tracker Tracker. It expands the tracker
+registry, adds structured rank ladders and full rules, and adds profile reads,
+rank goals, tracker pathways, and more notification options. The original
+project by [jordanlambrecht](https://github.com/jordanlambrecht/tracker-tracker)
+remains credited below.
 
 ## Features
 
-- Per-tracker and fleet-wide stats with 30+ charts
-- UNIT3D, Gazelle, GGn, Nebulance, MAM, and AvistaZ network support out of the box
+- Per-tracker and fleet-wide stats with 30+ charts, login timers, and attention cards
+- 65 active trackers across UNIT3D, Gazelle, GGn, Nebulance, MAM,
+  AvistaZ, IPTorrents, TorrentLeech, M-Team, CarPT, V3X, APIME and custom adapters
+- Structured rank ladders, class perks, full rules, and next-rank progress goals
+- Tracker pathways for finding a route to another tracker
+- Discord, Telegram, and ntfy notifications, including scheduled digests
 - qBittorrent integration - cross-seed tracking, activity heatmaps, speed history, etc
+- Optional daily profile reads for seeding size, average seed time, and upload count
 - Everything stays on your machine. No telemetry, no phoning home.
 
 ## Screenshots
@@ -31,77 +42,100 @@ You can check out a few other, longer, screenshots in the docs folder.
 
 ## Supported Trackers
 
-| Tracker               | Platform  | Status                 | Note                                              |
-| --------------------- | --------- | ---------------------- | ------------------------------------------------- |
-| Aither                | UNIT3D    | ✅ Verified            |                                                   |
-| Anthelion             | Nebulance | ✅ Verified            |                                                   |
-| Blutopia              | UNIT3D    | ✅ Verified            |                                                   |
-| Concertos             | UNIT3D    | ✅ Verified            |                                                   |
-| FearNoPeer            | UNIT3D    | ✅ Verified            |                                                   |
-| GazelleGames (GGn)    | GGn       | ✅ Verified            |                                                   |
-| LST                   | UNIT3D    | ✅ Verified            |                                                   |
-| Nebulance             | Nebulance | ✅ Verified            |                                                   |
-| OldToons              | UNIT3D    | ✅ Verified            |                                                   |
-| OnlyEncodes           | UNIT3D    | ✅ Verified            |                                                   |
-| Orpheus (OPS)         | Gazelle   | ✅ Verified            |                                                   |
-| Phoenix Project (PP)  | Gazelle   | ✅ Verified            |                                                   |
-| Racing4Everyone       | UNIT3D    | ✅ Verified            |                                                   |
-| Redacted (RED)        | Gazelle   | ✅ Verified            |                                                   |
-| ReelFlix              | UNIT3D    | ✅ Verified            |                                                   |
-| RetroFlix             | API /me   | ✅ Verified            | Raw `Authorization` key; polls `/api/me`          |
-| SpeedApp              | API /me   | ✅ Verified            | Same adapter as RetroFlix                         |
-| SkipTheCommercials    | UNIT3D    | ✅ Verified            |                                                   |
-| Seedpool              | UNIT3D    | ✅ Verified            |                                                   |
-| Upload.cx             | UNIT3D    | ✅ Verified            |                                                   |
-| V3X                   | V3X       | ✅ Verified            | Cookie auth; JSON API at api.v3x.club/auth/me     |
-| Yu-Scene              | UNIT3D    | ✅ Verified            |                                                   |
-| Zenith                | UNIT3D    | ✅ Verified            |                                                   |
-| NordicQuality         | UNIT3D    | ✅ Verified            | Optional profile read for seed size and seed time |
-| Lat-Team              | UNIT3D    | ✅ Verified            | Optional profile read for seed size and seed time |
-| DreadVault            | UNIT3D    | 🟡 Unverified          | Profile read tested against a saved profile page  |
-| Retro Movies Club     | UNIT3D    | 🟡 Unverified          | Profile read tested against a saved profile page  |
-| SeedCore              | UNIT3D    | 🟡 Unverified          | Profile read tested against a saved profile page  |
-| IPTorrents            | IPTorrents| 🟡 Unverified          | Session-cookie scraper, no public API              |
-| TorrentLeech          | TorrentLeech | 🟡 Unverified       | Username/password login, no public API             |
-| Portugas              | Portugas  | ✅ Verified            | Cookie auth; stats scraped from the profile page  |
-| AlphaRatio            | Gazelle   | 🟡 Unverified ⛔ Stuck |                                                   |
-| AnimeBytes            | Gazelle   | 🟡 Unverified ⛔ Stuck |                                                   |
-| BroadcastheNet (BTN)  | BTN       | 🟡 Unverified          | JSON-RPC adapter; needs an account holder to verify |
-| Empornium             | Gazelle   | 🟡 Unverified ⛔ Stuck | XXX trackers aren't really my jam, so PRs welcome |
-| GreatPosterWall (GPW) | Gazelle   | 🟡 Unverified          |                                                   |
-| MoreThanTV (MTV)      | Gazelle   | 🟡 Unverified          |                                                   |
-| PassThePopcorn (PTP)  | Gazelle   | 🟡 Unverified          |                                                   |
-| 720pier               | Custom    | 📋 Needs adapter       |                                                   |
-| ABTorrents            | Custom    | 📋 Needs adapter       |                                                   |
-| AvistaZ               | AvistaZ   | ✅ Verified            | Cookie auth + HTML scraping                       |
-| AnimeZ                | AvistaZ   | 🟡 Unverified          | Same adapter as AvistaZ                           |
-| CinemaZ               | AvistaZ   | ✅ Verified            | Same adapter as AvistaZ                           |
-| ExoticaZ              | AvistaZ   | 🟡 Unverified          | Same adapter as AvistaZ                           |
-| PrivateHD             | AvistaZ   | 🟡 Unverified          | Same adapter as AvistaZ                           |
-| MyAnonamouse (MAM)    | MAM       | ✅ Verified            | Cookie auth via mam_id                            |
-| M-Team (MT)           | M-Team    | ✅ Verified            | API key; JSON API at api.m-team.cc                 |
-| DarkPeers             | UNIT3D    | ✅ Verified            |                                                   |
-| Luminarr              | UNIT3D    | 🟡 Unverified          |                                                   |
-| CathodeRayTube (CRT)  | UNIT3D    | 📋 Draft               |                                                   |
-| CarPT (CPT)           | CarPT     | ✅ Verified            | Cookie auth; NexusPHP profile scraping            |
-| DigitalCore           | Custom    | ✅ Verified            |                                                   |
-| HDBits                | Custom    | 📋 Needs adapter       |                                                   |
-| SecretCinema          | Custom    | 📋 Needs adapter       |                                                   |
-| SportsCult            | Custom    | 📋 Needs adapter       |                                                   |
-| BeyondHD              | Custom    | ⛔ Stuck               |                                                   |
-| Cinemageddon          | Custom    | ⛔ Stuck               |                                                   |
-| FileList              | Custom    | ⛔ Stuck               |                                                   |
-| HD-Torrents           | Custom    | ⛔ Stuck               |                                                   |
-| TVVault               | Custom    | ⛔ Stuck               |                                                   |
-| HawkeUno              | Hawke     | ✅ Verified            |                                                   |
+The registry carries **65 active trackers** and 12 draft entries. The columns
+show what is recorded in the registry: **Classes** is a class list,
+**Structured ladder** is at least one class with machine-checkable conditions,
+and **Full rules** is the tracker's rulebook text. A dash means that data has
+not been collected yet; connection testing happens in the app when you add a
+tracker.
 
-**Legend:**
+| Tracker | Platform | Classes | Structured ladder | Full rules |
+| --- | --- | --- | --- | --- |
+| 0DayFiles | UNIT3D | ✅ | ✅ | — |
+| Aither | UNIT3D | ✅ | ✅ | ✅ |
+| AlphaRatio | Gazelle | — | — | — |
+| AnimeBytes | AnimeBytes | ✅ | ✅ | — |
+| AnimeZ | AvistaZ | ✅ | ✅ | ✅ |
+| Anthelion | Nebulance | — | — | — |
+| AvistaZ | AvistaZ | ✅ | ✅ | ✅ |
+| Blutopia | UNIT3D | ✅ | ✅ | ✅ |
+| BroadcasTheNet | BTN | — | — | — |
+| C411 | C411 | ✅ | — | — |
+| CarPT | CarPT | ✅ | ✅ | ✅ |
+| Cathode-Ray.Tube | Luminance | ✅ | ✅ | — |
+| CinemaZ | AvistaZ | ✅ | ✅ | ✅ |
+| Concertos | UNIT3D | — | — | — |
+| CZTeam | CZTeam | ✅ | ✅ | ✅ |
+| DarkPeers | UNIT3D | ✅ | ✅ | ✅ |
+| DigitalCore.Club | DigitalCore | ✅ | ✅ | ✅ |
+| DreadVault | UNIT3D | ✅ | ✅ | ✅ |
+| Empornium | Gazelle | — | — | — |
+| ExecuteOrder66 | TorrentTrader | — | — | — |
+| ExoticaZ | AvistaZ | ✅ | ✅ | ✅ |
+| FearNoPeer | UNIT3D | ✅ | ✅ | ✅ |
+| FileIplay | FileIplay | ✅ | ✅ | ✅ |
+| FileList | FileList | ✅ | ✅ | ✅ |
+| GazelleGames | GGn | ✅ | ✅ | ✅ |
+| Great Poster Wall | Gazelle | — | — | — |
+| HAWKE-UNO | Hawke | — | — | — |
+| HD-Space | HD-Space | ✅ | ✅ | ✅ |
+| ILoveTorzz | TorrentTrader | — | — | — |
+| InfinityHD | UNIT3D | ✅ | ✅ | ✅ |
+| IPTorrents | IPTorrents | ✅ | ✅ | — |
+| Lat-Team | UNIT3D | ✅ | ✅ | ✅ |
+| LST | UNIT3D | ✅ | ✅ | ✅ |
+| Luminarr | UNIT3D | ✅ | ✅ | ✅ |
+| M-Team | M-Team | ✅ | ✅ | ✅ |
+| Milkie | Milkie | — | — | — |
+| MoreThanTV | Gazelle | — | — | — |
+| MyAnonaMouse | MAM | ✅ | ✅ | ✅ |
+| Nebulance | Nebulance | — | — | — |
+| NordicQuality | UNIT3D | ✅ | ✅ | ✅ |
+| OldToons | UNIT3D | ✅ | ✅ | ✅ |
+| OnlyEncodes | UNIT3D | ✅ | ✅ | ✅ |
+| Orpheus | Gazelle | ✅ | ✅ | — |
+| PassThePopcorn | Gazelle | — | — | — |
+| Phoenix Project | Gazelle | ✅ | ✅ | ✅ |
+| Portugas | Portugas | ✅ | ✅ | ✅ |
+| PrivateHD | AvistaZ | ✅ | ✅ | ✅ |
+| Racing4Everyone | UNIT3D | — | — | — |
+| REDacted | Gazelle | ✅ | ✅ | ✅ |
+| ReelFliX | UNIT3D | ✅ | ✅ | — |
+| Retro Movies Club | UNIT3D | ✅ | ✅ | ✅ |
+| RetroFlix | API /me | ✅ | ✅ | ✅ |
+| RetroToon World | RetroToon | ✅ | ✅ | ✅ |
+| RocketHD | UNIT3D | ✅ | ✅ | ✅ |
+| SeedCore | UNIT3D | ✅ | ✅ | — |
+| seedpool | UNIT3D | ✅ | ✅ | ✅ |
+| SkipTheCommercials | UNIT3D | ✅ | ✅ | ✅ |
+| SpeedApp | API /me | ✅ | ✅ | ✅ |
+| TeamHD | TeamHD | ✅ | ✅ | ✅ |
+| TorrentLeech | TorrentLeech | ✅ | ✅ | ✅ |
+| TR4KER | TR4KER | ✅ | ✅ | — |
+| Upload.cx | UNIT3D | ✅ | ✅ | ✅ |
+| V3X | V3X | ✅ | ✅ | ✅ |
+| Yu-Scene | UNIT3D | ✅ | ✅ | ✅ |
+| Zenith | UNIT3D | ✅ | ✅ | ✅ |
 
-- ✅ **Verified**: tested against a live tracker
-- 🟡 **Unverified**: platform adapter exists and _should_ work, but not yet tested.
-- 📋 **Needs adapter**: registry entry exists, but the platform requires a custom adapter that I haven't gotten around to yet
-- ⛔ **Stuck**: trackers I'm not a member of and have no way of implementing
-- ❌ **Broken**: known issue prevents polling (i.e API blocks required endpoints, etc)
+### Draft entries
+
+Draft entries are hidden from the Add Tracker list and need more work before
+they can be added.
+
+| Tracker | Platform |
+| --- | --- |
+| 720pier | Custom |
+| AB Torrents | Custom |
+| AsianCinema | UNIT3D |
+| BeyondHD | Custom |
+| Bibliotik | Custom |
+| Cinemageddon | Custom |
+| HD-Torrents | Custom |
+| HDBits | Custom |
+| Secret Cinema | Custom |
+| Sportscult | Custom |
+| TV-Vault | Custom |
+| UHDBits | Custom |
 
 ## Download Clients
 
@@ -116,10 +150,9 @@ You can check out a few other, longer, screenshots in the docs folder.
 
 ### Docker (recommended)
 
-This is Renato's fork. The Compose file pulls
+This is the rednato25 fork of Tracker Tracker. The Compose file pulls
 `ghcr.io/rednato25/tracker-tracker:latest`, built from this repository's `main`
-for **linux/amd64** only. Upstream attribution and documentation links remain
-below; the fork does not replace the upstream project.
+for **linux/amd64** only. The GPL-3.0 license and upstream attribution remain below.
 
 ```bash
 mkdir tracker-tracker && cd tracker-tracker
@@ -250,7 +283,7 @@ Two things it needs, and one thing it refuses:
 
 Lost your authenticator too? Add `--disable-totp` to clear 2FA in the same transaction.
 
-Full walkthrough, including running against an external database: **[Lost Master Password](https://jordanlambrecht.github.io/tracker-tracker/reference/password-recovery/)**.
+Full walkthrough, including running against an external database: **[Lost Master Password](https://rednato25.github.io/tracker-tracker/reference/password-recovery/)**.
 
 ## Adding a Tracker
 
@@ -261,9 +294,9 @@ Full walkthrough, including running against an external database: **[Lost Master
 
 ## Documentation
 
-Full documentation is available at **[jordanlambrecht.github.io/tracker-tracker](https://jordanlambrecht.github.io/tracker-tracker/)**.
+Full documentation is available at **[rednato25.github.io/tracker-tracker](https://rednato25.github.io/tracker-tracker/)**.
 
-Covers installation, tracker setup (UNIT3D, Gazelle, GGn, MAM, AvistaZ), features (proxies, TOTP, backups, download clients, notifications), and troubleshooting.
+Covers installation, tracker setup, the tracker registry, tracker-specific class and rule notes, features (proxies, TOTP, backups, download clients, notifications), and troubleshooting.
 
 ## Contributing
 
@@ -271,13 +304,14 @@ PRs welcome. Areas where help matters most:
 
 - **New trackers & missing data**: copy [`src/data/trackers/_template.ts`](src/data/trackers/_template.ts), fill in what you know, and submit a PR. Partial entries are fine. Set `draft: true` and CI will accept it. Filling in user classes, rules, release groups, and banned groups on existing trackers is just as valuable.
 - **Download client adapters**: only qBittorrent is supported. Deluge, Transmission, and rTorrent all need adapters. See `src/lib/download-clients/adapters/qbt.ts` for the pattern.
-- **Tracker verification**: if you belong to a tracker marked 🟡 above, testing and confirming it works helps greatly.
-- **Security auditing**: check out SECURITY.md for threat surfice info.
-- **Responsiveness** - I only have my 16" MBP to work off of, so feedback of different screen experiences is much appreciated
-- **Data Visualization** - I ain't no math wizard, so any contributions for data viz, charts/graphs, etc.
-- **Custom platform adapters**: trackers marked "Custom" need bespoke adapters since they don't run a supported platform.
+- **Tracker verification**: testing a tracker against a live account and reporting what works helps greatly.
+- **Security auditing**: check out SECURITY.md for threat surface info.
+- **Responsiveness**: feedback from different screen sizes is welcome.
+- **Data visualization**: contributions for charts, graphs, and faster ways to read the data are welcome.
+- **Custom platform adapters**: trackers on custom platforms need bespoke adapters.
 
-Tracker Tracker is free and independently maintained. [GitHub Sponsors](https://github.com/sponsors/jordanlambrecht) for recurring support, [Buy Me a Coffee](https://buymeacoffee.com/jordyjordy) for a one-off.
+Tracker Tracker was created by [Jordan Lambrecht](https://github.com/jordanlambrecht). This fork is maintained by
+[rednato25](https://github.com/rednato25).
 
 ## Architecture
 

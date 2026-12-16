@@ -1,6 +1,8 @@
 # Adding a Tracker to the Registry
 
-Adding a new tracker to an **existing platform** (UNIT3D, Gazelle, GGn, Nebulance, MAM, or AvistaZ) requires one file and two lines in the barrel export. No adapter code needed.
+Adding a new tracker on a platform the app already supports (UNIT3D, Gazelle,
+AvistaZ, MAM, and the other bundled adapters) requires one file and two lines in
+the barrel export. No adapter code needed.
 
 If your tracker runs on a new platform, read [Tracker API Responses](tracker-responses.md) first, because you'll need to write an adapter before adding the registry entry.
 
@@ -8,7 +10,7 @@ If your tracker runs on a new platform, read [Tracker API Responses](tracker-res
 
 ## Before you open a pull request
 
-Branch from `development` and open your pull request against `development`, not `main`. `main` is updated from `development` when a release ships, so a pull request against it is built on code that is weeks behind and has to be rebased before it can merge.
+Branch from `main` and open your pull request against `main`. Keep one task per pull request; the tracker registry tests run on every pull request.
 
 ---
 

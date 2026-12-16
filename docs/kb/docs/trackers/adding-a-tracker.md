@@ -5,7 +5,7 @@ description: How to add a private tracker, find your API token, and understand w
 
 # Adding a Tracker
 
-Tracker Tracker works with 40+ trackers. Pick one from the list below.
+Tracker Tracker works with 65 active trackers. Pick one from the list below.
 
 ## Open the Add Tracker dialog
 
@@ -15,123 +15,92 @@ Click the **+** button next to "Trackers" in the sidebar, or go to `/trackers/ne
 
 ## Tracker registry
 
-=== "UNIT3D"
+The registry currently carries **65 active trackers** and 12 draft entries. The Add Tracker dialog searches it by name and platform.
 
-    | Name               | Abbreviation |
-    | ------------------ | ------------ |
-    | Aither             | ATH          |
-    | Blutopia           | BLU          |
-    | Concertos          | CON          |
-    | DarkPeers          | DP           |
-    | DreadVault         | DV           |
-    | FearNoPeer         | FNP          |
-    | InfinityHD         | IHD          |
-    | LST                | LST          |
-    | Luminarr           | LUME         |
-    | OldToons           | OT           |
-    | OnlyEncodes        | OE           |
-    | Racing4Everyone    | R4E          |
-    | ReelFliX           | RFX          |
-    | Retro Movies Club  | RMC          |
-    | RocketHD           | RHD          |
-    | SeedCore           |              |
-    | seedpool           | SP           |
-    | SkipTheCommercials | STC          |
-    | Upload.cx          | UCX          |
-    | Yu-Scene           | yus          |
-    | Zenith             | ZN           |
+| Tracker | Platform |
+| --- | --- |
+| 0DayFiles | UNIT3D |
+| Aither | UNIT3D |
+| AlphaRatio | Gazelle |
+| AnimeBytes | AnimeBytes |
+| AnimeZ | AvistaZ |
+| Anthelion | Nebulance |
+| AvistaZ | AvistaZ |
+| Blutopia | UNIT3D |
+| BroadcasTheNet | BTN |
+| C411 | C411 |
+| CarPT | CarPT |
+| Cathode-Ray.Tube | Luminance |
+| CinemaZ | AvistaZ |
+| Concertos | UNIT3D |
+| CZTeam | CZTeam |
+| DarkPeers | UNIT3D |
+| DigitalCore.Club | DigitalCore |
+| DreadVault | UNIT3D |
+| Empornium | Gazelle |
+| ExecuteOrder66 | TorrentTrader |
+| ExoticaZ | AvistaZ |
+| FearNoPeer | UNIT3D |
+| FileIplay | FileIplay |
+| FileList | FileList |
+| GazelleGames | GGn |
+| Great Poster Wall | Gazelle |
+| HAWKE-UNO | Hawke |
+| HD-Space | HD-Space |
+| ILoveTorzz | TorrentTrader |
+| InfinityHD | UNIT3D |
+| IPTorrents | IPTorrents |
+| Lat-Team | UNIT3D |
+| LST | UNIT3D |
+| Luminarr | UNIT3D |
+| M-Team | M-Team |
+| Milkie | Milkie |
+| MoreThanTV | Gazelle |
+| MyAnonaMouse | MAM |
+| Nebulance | Nebulance |
+| NordicQuality | UNIT3D |
+| OldToons | UNIT3D |
+| OnlyEncodes | UNIT3D |
+| Orpheus | Gazelle |
+| PassThePopcorn | Gazelle |
+| Phoenix Project | Gazelle |
+| Portugas | Portugas |
+| PrivateHD | AvistaZ |
+| Racing4Everyone | UNIT3D |
+| REDacted | Gazelle |
+| ReelFliX | UNIT3D |
+| Retro Movies Club | UNIT3D |
+| RetroFlix | API /me |
+| RetroToon World | RetroToon |
+| RocketHD | UNIT3D |
+| SeedCore | UNIT3D |
+| seedpool | UNIT3D |
+| SkipTheCommercials | UNIT3D |
+| SpeedApp | API /me |
+| TeamHD | TeamHD |
+| TorrentLeech | TorrentLeech |
+| TR4KER | TR4KER |
+| Upload.cx | UNIT3D |
+| V3X | V3X |
+| Yu-Scene | UNIT3D |
+| Zenith | UNIT3D |
 
-=== "Gazelle"
+### Draft entries
 
-    | Name              | Abbreviation |
-    | ----------------- | ------------ |
-    | AlphaRatio        | AR           |
-    | AnimeBytes        | AB           |
-    | BroadcasTheNet    | BTN          |
-    | Empornium         | EMP          |
-    | Great Poster Wall | GPW          |
-    | MoreThanTV        | MTV          |
-    | Orpheus           | OPS          |
-    | PassThePopcorn    | PTP          |
-    | Phoenix Project   | PP           |
-    | REDacted          | RED          |
-
-=== "GGn"
-
-    | Name         | Abbreviation |
-    | ------------ | ------------ |
-    | GazelleGames | GGn          |
-
-=== "Nebulance"
-
-    | Name      | Abbreviation |
-    | --------- | ------------ |
-    | Anthelion | ANT          |
-    | Nebulance | NBL          |
-
-=== "AvistaZ"
-
-    | Name      | Abbreviation |
-    | --------- | ------------ |
-    | AvistaZ   | AvZ          |
-    | AnimeZ    | AnZ          |
-    | CinemaZ   | CZ           |
-    | ExoticaZ  | ExZ          |
-    | PrivateHD | PHD          |
-
-=== "DigitalCore"
-
-    | Name             | Abbreviation |
-    | ---------------- | ------------ |
-    | DigitalCore.Club | DCC          |
-
-=== "RetroToon"
-
-    | Name            | Abbreviation |
-    | --------------- | ------------ |
-    | RetroToon World | RTW          |
-
-=== "TR4KER"
-
-    | Name   | Abbreviation |
-    | ------ | ------------ |
-    | TR4KER | TR4K         |
-
-=== "C411"
-
-    | Name | Abbreviation |
-    | ---- | ------------ |
-    | C411 | C411         |
-
-=== "FileList"
-
-    | Name     | Abbreviation |
-    | -------- | ------------ |
-    | FileList | FL           |
-
-=== "HAWKE-UNO"
-
-    | Name      | Abbreviation |
-    | --------- | ------------ |
-    | HAWKE-UNO | HU           |
-
-=== "IPTorrents"
-
-    | Name       | Abbreviation |
-    | ---------- | ------------ |
-    | IPTorrents | IPT          |
-
-=== "MyAnonaMouse"
-
-    | Name         | Abbreviation |
-    | ------------ | ------------ |
-    | MyAnonaMouse | MAM          |
-
-=== "TorrentLeech"
-
-    | Name         | Abbreviation |
-    | ------------ | ------------ |
-    | TorrentLeech | TL           |
+| Tracker | Platform |
+| --- | --- |
+| 720pier | Custom |
+| AB Torrents | Custom |
+| AsianCinema | UNIT3D |
+| BeyondHD | Custom |
+| Bibliotik | Custom |
+| Cinemageddon | Custom |
+| HD-Torrents | Custom |
+| HDBits | Custom |
+| Secret Cinema | Custom |
+| Sportscult | Custom |
+| TV-Vault | Custom |
+| UHDBits | Custom |
 
 !!! note "Draft entries"
     Some trackers show a dashed border saying "Stats tracking not yet supported." You can pin them as quicklinks, but they won't poll yet.

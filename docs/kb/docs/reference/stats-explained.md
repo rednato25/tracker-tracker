@@ -5,7 +5,7 @@ description: Plain-language explanations of every stat Tracker Tracker collects 
 
 # Stats Explained
 
-Tracker Tracker saves a snapshot on every poll. Here's what each stat means.
+Tracker Tracker saves a snapshot on every poll. Here's what each stat means. For per-platform availability, see [Platform Differences](platform-differences.md).
 
 ---
 

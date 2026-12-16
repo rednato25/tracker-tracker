@@ -106,7 +106,7 @@ export function MoversAndShakers({ movers }: MoversAndShakersProps) {
         {unmatchedTorrents > 0 && (
           <p className="text-xs font-mono text-muted">
             {`${unmatchedTorrents} torrent${unmatchedTorrents === 1 ? "" : "s"} found, but none ` +
-              "belong to a tracked tracker. Check the tracker's URL, or set a qBittorrent tag on it."}
+              "belong to a tracked tracker. Check the tracker's URL, or set a client tag on it."}
           </p>
         )}
       </div>

@@ -24,6 +24,6 @@ The fork carries 65 active trackers and 12 draft entries. It supports UNIT3D, Ga
 - **Rank goals and progress**: next-rank progress, remaining requirements, and per-tracker goals
 - **Tracker pathways**: known recruitment routes with explicit unknown states
 - **Historical charts**: watch your stats evolve over days, weeks, and months
-- **qBittorrent integration**: per-tracker torrent details, seeding counts, cross-seed stats, and live speeds
-- **Tag group visualizations**: turn qBittorrent tags into donut charts, bar charts, and treemaps
+- **qBittorrent and Transmission integration**: per-tracker torrent details, seeding counts, cross-seed stats, and live speeds
+- **Tag group visualizations**: turn qBittorrent tags or Transmission labels into donut charts, bar charts, and treemaps
 - **Notifications**: Discord, Telegram, and ntfy alerts for ratio drops, tracker outages, milestones, and rank changes, plus scheduled digests

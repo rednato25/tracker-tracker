@@ -31,7 +31,7 @@ import { log } from "@/lib/logger"
 import { isUnsafeNetworkHost } from "@/lib/network"
 import { VALID_NOTIFICATION_TYPES } from "@/lib/notifications/types"
 import { PROXY_HOST_PATTERN } from "@/lib/tunnel"
-import { HEX_64_RE, ISO_8601_RE, isValidHex, isValidPort } from "@/lib/validators"
+import { DATE_RE, HEX_64_RE, ISO_8601_RE, isValidHex, isValidPort } from "@/lib/validators"
 import packageJson from "../../package.json"
 
 // v1 is the historical contract. v2 adds durable notification delivery state
@@ -354,7 +354,14 @@ function assertArray(value: unknown, label: string): asserts value is unknown[] 
 
 function assertValidIso(value: unknown, label: string): void {
   assertString(value, label)
-  if (!ISO_8601_RE.test(value)) {
+  // The pattern alone passes month 13 or hour 25, an Invalid Date the insert throws
+  // on, and Date rolls February 30 into March, so the restore would store another day.
+  const parsed = new Date(value)
+  if (
+    !ISO_8601_RE.test(value) ||
+    Number.isNaN(parsed.getTime()) ||
+    parsed.toISOString().slice(0, 10) !== value.slice(0, 10)
+  ) {
     throw new Error(`Backup validation: ${label} must be a valid ISO 8601 string`)
   }
 }
@@ -385,19 +392,29 @@ function assertNonNegativeInteger(value: unknown, label: string): void {
   }
 }
 
+// A Postgres date refuses 2024-02-30, which new Date() rolls into March.
 function assertDateOnly(value: unknown, label: string): void {
   assertString(value, label)
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    throw new Error(`Backup validation: ${label} must be a YYYY-MM-DD date`)
+  const parsed = new Date(`${value}T00:00:00Z`)
+  if (
+    !DATE_RE.test(value) ||
+    Number.isNaN(parsed.getTime()) ||
+    parsed.toISOString().slice(0, 10) !== value
+  ) {
+    throw new Error(`Backup validation: ${label} must be a valid YYYY-MM-DD date`)
   }
 }
 
+// The export writes bigint columns as decimal strings. BigInt() alone reads "" as 0
+// and takes hex, and a value past the column's range fails mid-restore. A bigint has
+// at most 19 digits, so a longer string is refused before BigInt() spends time on it.
+const BIGINT_MIN = -(2n ** 63n)
+const BIGINT_MAX = 2n ** 63n - 1n
 function assertBigIntString(value: unknown, label: string): void {
   assertString(value, label)
-  try {
-    BigInt(value)
-  } catch {
-    throw new Error(`Backup validation: ${label} must be parseable as BigInt`)
+  const parsed = /^-?\d{1,19}$/.test(value) ? BigInt(value) : null
+  if (parsed === null || parsed < BIGINT_MIN || parsed > BIGINT_MAX) {
+    throw new Error(`Backup validation: ${label} must be a valid whole number`)
   }
 }
 
@@ -678,6 +695,10 @@ export function validateBackupJson(payload: unknown): asserts payload is BackupP
     }
   }
 
+  if (settings.retentionPromptedAt !== null && settings.retentionPromptedAt !== undefined) {
+    assertValidIso(settings.retentionPromptedAt, "settings.retentionPromptedAt")
+  }
+
   // array fields
   assertArray(p.trackers, "trackers")
   assertArray(p.trackerSnapshots, "trackerSnapshots")
@@ -765,6 +786,8 @@ export function validateBackupJson(payload: unknown): asserts payload is BackupP
           `Backup validation: ${prefix}.type must be one of: ${VALID_NOTIFICATION_TYPES.join(", ")}`
         )
       }
+      assertValidIso(nt.createdAt, `${prefix}.createdAt`)
+      assertValidIso(nt.updatedAt, `${prefix}.updatedAt`)
     }
   }
 
@@ -828,6 +851,25 @@ export function validateBackupJson(payload: unknown): asserts payload is BackupP
         throw new Error(`Backup validation: ${prefix}.color must be a valid hex color or null`)
       }
     }
+
+    assertValidIso(t.createdAt, `${prefix}.createdAt`)
+    assertValidIso(t.updatedAt, `${prefix}.updatedAt`)
+    for (const field of ["userPausedAt", "avatarCachedAt"] as const) {
+      if (t[field] !== null && t[field] !== undefined) {
+        assertValidIso(t[field], `${prefix}.${field}`)
+      }
+    }
+    for (const field of ["joinedAt", "lastAccessAt"] as const) {
+      if (t[field] !== null && t[field] !== undefined) {
+        assertDateOnly(t[field], `${prefix}.${field}`)
+      }
+    }
+  }
+
+  // trackerRole entries
+  for (let i = 0; i < p.trackerRoles.length; i++) {
+    const r = p.trackerRoles[i] as Record<string, unknown>
+    assertValidIso(r.achievedAt, `trackerRoles[${i}].achievedAt`)
   }
 
   // trackerSnapshot entries
@@ -837,18 +879,10 @@ export function validateBackupJson(payload: unknown): asserts payload is BackupP
 
     assertNumber(s.trackerId, `${prefix}.trackerId`)
 
-    assertString(s.uploadedBytes, `${prefix}.uploadedBytes`)
-    try {
-      BigInt(s.uploadedBytes)
-    } catch {
-      throw new Error(`Backup validation: ${prefix}.uploadedBytes must be parseable as BigInt`)
-    }
-
-    assertString(s.downloadedBytes, `${prefix}.downloadedBytes`)
-    try {
-      BigInt(s.downloadedBytes)
-    } catch {
-      throw new Error(`Backup validation: ${prefix}.downloadedBytes must be parseable as BigInt`)
+    assertBigIntString(s.uploadedBytes, `${prefix}.uploadedBytes`)
+    assertBigIntString(s.downloadedBytes, `${prefix}.downloadedBytes`)
+    if (s.bufferBytes !== null && s.bufferBytes !== undefined) {
+      assertBigIntString(s.bufferBytes, `${prefix}.bufferBytes`)
     }
 
     assertValidIso(s.polledAt, `${prefix}.polledAt`)
@@ -887,6 +921,26 @@ export function validateBackupJson(payload: unknown): asserts payload is BackupP
     if (typeof c.encryptedUrlPath !== "undefined") {
       assertString(c.encryptedUrlPath, `${prefix}.encryptedUrlPath`)
     }
+    assertValidIso(c.createdAt, `${prefix}.createdAt`)
+    assertValidIso(c.updatedAt, `${prefix}.updatedAt`)
+  }
+
+  // clientSnapshot entries
+  for (let i = 0; i < p.clientSnapshots.length; i++) {
+    const cs = p.clientSnapshots[i] as Record<string, unknown>
+    assertValidIso(cs.polledAt, `clientSnapshots[${i}].polledAt`)
+    for (const field of ["uploadSpeedBytes", "downloadSpeedBytes"] as const) {
+      if (cs[field] !== null && cs[field] !== undefined) {
+        assertBigIntString(cs[field], `clientSnapshots[${i}].${field}`)
+      }
+    }
+  }
+
+  // tagGroup entries
+  for (let i = 0; i < p.tagGroups.length; i++) {
+    const g = p.tagGroups[i] as Record<string, unknown>
+    assertValidIso(g.createdAt, `tagGroups[${i}].createdAt`)
+    assertValidIso(g.updatedAt, `tagGroups[${i}].updatedAt`)
   }
 
   // tagGroupMember entries

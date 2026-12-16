@@ -532,6 +532,23 @@ describe("MyAnonaMouse rules", () => {
   })
 })
 
+describe("LST rules", () => {
+  it("keeps the ratio floor, 3-day/21-day seeding window and HnR limits", () => {
+    const lst = getTrackerBySlug("lst")
+    expect(lst?.rules?.requiredAccountRatio).toBe(0.4)
+    expect(lst?.rules?.requiredTorrentRatio).toBe(0)
+    expect(lst?.rules?.seedTimeHours).toBe(72)
+    expect(lst?.rules?.fulfillmentPeriodHours).toBe(504)
+    expect(lst?.rules?.loginIntervalDays).toBe(90)
+    expect(lst?.rules?.hnrBanLimit).toBe(5)
+    const rules = lst?.rules?.fullRulesMarkdown?.join(" ")
+    expect(rules).toContain("within 21 days")
+    expect(rules).toContain("Completed requests must be seeded for 10 days")
+    expect(rules).toContain("After 5 or more active HnR warnings")
+    expect(rules).toContain("90 days without activity")
+  })
+})
+
 describe("DreadVault and Retro Movies Club rules", () => {
   it("DreadVault keeps the 120-hour seed time and the 15% HnR buffer", () => {
     const dv = getTrackerBySlug("dreadvault")

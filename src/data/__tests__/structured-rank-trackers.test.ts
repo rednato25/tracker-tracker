@@ -926,29 +926,61 @@ describe("P35 structured rank requirements", () => {
     const goldfish = evaluate("lst", "Goldfish", {
       accountAgeDays: 30,
       seedSizeBytes: 100 * GiB,
-      accountRatio: 0.6,
+      accountRatio: 0.61,
       averageSeedTimeSeconds: 7 * DAY,
     })
     expect(goldfish.status).toBe("met")
 
+    const goldfishAtBoundary = evaluate("lst", "Goldfish", {
+      accountAgeDays: 30,
+      seedSizeBytes: 100 * GiB,
+      accountRatio: 0.6,
+      averageSeedTimeSeconds: 7 * DAY,
+    })
+    expect(goldfishAtBoundary.status).toBe("unmet")
+
     const dolphin = evaluate("lst", "Dolphin", {
       accountAgeDays: 90,
       uploadedBytes: 10 * TiB,
-      accountRatio: 1,
+      accountRatio: 1.01,
       averageSeedTimeSeconds: 20 * DAY,
       uploads: 5,
-      seedingCount: 20,
     })
     expect(dolphin.status).toBe("met")
+
+    const dolphinBySeedsize = evaluate("lst", "Dolphin", {
+      accountAgeDays: 90,
+      seedSizeBytes: 2 * TiB,
+      accountRatio: 1.01,
+      averageSeedTimeSeconds: 20 * DAY,
+      uploads: 5,
+    })
+    expect(dolphinBySeedsize.status).toBe("met")
 
     const shortCargo = evaluate("lst", "Cargo Ship", {
       accountAgeDays: 730,
       seedSizeBytes: 49 * TiB,
-      accountRatio: 2,
+      accountRatio: 2.01,
       averageSeedTimeSeconds: 180 * DAY,
-      seedingCount: 75,
     })
     expect(shortCargo.status).toBe("unmet")
+  })
+
+  it("LST: download slots are class perks, not seeding-count requirements", () => {
+    const crab = evaluate("lst", "Crab", {
+      accountRatio: 0.41,
+      seedingCount: 0,
+    })
+    expect(crab.status).toBe("met")
+
+    const lst = getTrackerBySlug("lst")
+    const crabPerks = lst?.userClasses.find((userClass) => userClass.name === "Crab")?.perks
+    expect(crabPerks).toEqual([{ type: "download-slots", label: "5 Download Slots" }])
+
+    const cthulhu = lst?.userClasses.find((userClass) => userClass.name === "Cthulhu")
+    expect(cthulhu?.perks?.map((perk) => perk.label)).toContain(
+      "Skip moderation queue when uploading"
+    )
   })
 
   it("LST: the two paths branch at Leech without a single automatic next class", () => {

@@ -128,6 +128,7 @@ const PLAIN = {
     '{"botToken":"123456:ABCdefGHIjklMNOpqrsTUVwxyz123456789","chatId":"-1001234567890"}',
   proxyPassword: "proxy-secret",
   backupPassword: "backup-secret",
+  // v2.15.1 and older carry a PTPImg key. That host is gone, and a restore leaves it out.
   ptpimgApiKey: "ptpimg-key",
   totpSecret: "JBSWY3DPEHPK3PXP",
   totpBackupCodes: '["11111111","22222222"]',
@@ -196,7 +197,6 @@ function makeBackupPayload(encryptionSalt: string, ct: Ciphertexts): BackupPaylo
       backupEncryptionEnabled: true,
       encryptedBackupPassword: ct.backupPassword,
       backupStoragePath: null,
-      encryptedPtpimgApiKey: ct.ptpimgApiKey,
       encryptedOeimgApiKey: null,
       encryptedImgbbApiKey: null,
       draftQuicklinks: null,
@@ -802,7 +802,7 @@ describe("POST /api/settings/backup/restore — credential re-encryption", () =>
     expect(decrypt(settings?.encryptedBackupPassword as string, currentKey)).toBe(
       PLAIN.backupPassword
     )
-    expect(decrypt(settings?.encryptedPtpimgApiKey as string, currentKey)).toBe(PLAIN.ptpimgApiKey)
+    expect(settings).not.toHaveProperty("encryptedPtpimgApiKey")
     expect(decrypt(settings?.totpSecret as string, currentKey)).toBe(PLAIN.totpSecret)
     expect(decrypt(settings?.totpBackupCodes as string, currentKey)).toBe(PLAIN.totpBackupCodes)
 
@@ -812,6 +812,20 @@ describe("POST /api/settings/backup/restore — credential re-encryption", () =>
     expect(body.clientCredentialsCleared).toBe(0)
     expect(body.mouseholeCleared).toBe(1)
     expect(body.totpDisabledOnRestore).toBe(false)
+  })
+
+  // Older backups can still carry the PTPImg key. The restore ignores it and never writes one.
+  it("drops a PTPImg key from an older backup", async () => {
+    const backupKey = await deriveKey(PASSWORD, SALT_A)
+    const payload = makeBackupPayload(SALT_A, encryptAll(backupKey))
+    payload.settings.encryptedPtpimgApiKey = "not-ciphertext"
+    mockCurrentSettings({ encryptionSalt: SALT_B })
+
+    const res = await POST(makeRequest(payload, PASSWORD))
+
+    expect(res.status).toBe(200)
+    expect(recorder.settingsUpdate).not.toBeNull()
+    expect(recorder.settingsUpdate).not.toHaveProperty("encryptedPtpimgApiKey")
   })
 
   // ─── 2. Same-salt pass-through ───────────────────────────────────────────────
@@ -882,7 +896,7 @@ describe("POST /api/settings/backup/restore — credential re-encryption", () =>
     const settings = recorder.settingsUpdate
     expect(settings?.encryptedProxyPassword).toBeNull()
     expect(settings?.encryptedBackupPassword).toBeNull()
-    expect(settings?.encryptedPtpimgApiKey).toBeNull()
+    expect(settings).not.toHaveProperty("encryptedPtpimgApiKey")
     expect(settings?.totpSecret).toBeNull()
     expect(settings?.totpBackupCodes).toBeNull()
 

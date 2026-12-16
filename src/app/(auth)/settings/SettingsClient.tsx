@@ -59,7 +59,6 @@ export interface SettingsData {
   backupEncryptionEnabled: boolean
   hasBackupPassword: boolean
   backupStoragePath: string | null
-  hasPtpimgKey: boolean
   hasOeimgKey: boolean
   hasImgbbKey: boolean
   credentialVaultEnabled: boolean

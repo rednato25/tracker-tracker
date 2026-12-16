@@ -83,7 +83,6 @@ export const appSettings = pgTable("app_settings", {
   quietHoursEnd: varchar("quiet_hours_end", { length: 5 }).default("07:00").notNull(),
   quietHoursTimezone: varchar("quiet_hours_timezone", { length: 64 }).default("UTC").notNull(),
   quietHoursCriticalBypass: boolean("quiet_hours_critical_bypass").default(false).notNull(),
-  encryptedPtpimgApiKey: text("encrypted_ptpimg_api_key"),
   encryptedOeimgApiKey: text("encrypted_oeimg_api_key"),
   encryptedImgbbApiKey: text("encrypted_imgbb_api_key"),
   encryptedSchedulerKey: text("encrypted_scheduler_key"),

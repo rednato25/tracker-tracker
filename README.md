@@ -24,7 +24,7 @@ remains credited below.
 - Structured rank ladders, class perks, full rules, and next-rank progress goals
 - Tracker pathways for finding a route to another tracker
 - Discord, Telegram, and ntfy notifications, including scheduled digests
-- qBittorrent integration - cross-seed tracking, activity heatmaps, speed history, etc
+- qBittorrent and Transmission integration - cross-seed tracking, activity heatmaps, speed history, etc
 - Optional daily profile reads for seeding size, average seed time, and upload count
 - Everything stays on your machine. No telemetry, no phoning home.
 
@@ -142,8 +142,8 @@ they can be added.
 | Client       | Status       | Notes                                                                |
 | ------------ | ------------ | -------------------------------------------------------------------- |
 | qBittorrent  | ✅ Supported | Torrent stats, cross-seed tracking, activity heatmaps, speed history |
+| Transmission | ✅ Supported | Same stats and history; labels stand in for qBittorrent tags         |
 | Deluge       | 📋 Planned   |                                                                      |
-| Transmission | 📋 Planned   |                                                                      |
 | rTorrent     | 📋 Planned   |                                                                      |
 
 ## Quick Start
@@ -303,7 +303,7 @@ Covers installation, tracker setup, the tracker registry, tracker-specific class
 PRs welcome. Areas where help matters most:
 
 - **New trackers & missing data**: copy [`src/data/trackers/_template.ts`](src/data/trackers/_template.ts), fill in what you know, and submit a PR. Partial entries are fine. Set `draft: true` and CI will accept it. Filling in user classes, rules, release groups, and banned groups on existing trackers is just as valuable.
-- **Download client adapters**: only qBittorrent is supported. Deluge, Transmission, and rTorrent all need adapters. See `src/lib/download-clients/adapters/qbt.ts` for the pattern.
+- **Download client adapters**: qBittorrent and Transmission are supported. Deluge and rTorrent need adapters. See `src/lib/download-clients/adapters/` for the pattern.
 - **Tracker verification**: testing a tracker against a live account and reporting what works helps greatly.
 - **Security auditing**: check out SECURITY.md for threat surface info.
 - **Responsiveness**: feedback from different screen sizes is welcome.

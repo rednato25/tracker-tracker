@@ -25,6 +25,7 @@ import { ADAPTER_FETCH_TIMEOUT_MS, QBT_RESPONSE_MAX_BYTES } from "@/lib/limits"
 import { log } from "@/lib/logger"
 import { clearAllStores, resetStore } from "../sync-store"
 import type { SlimTorrent } from "../transforms"
+import { clearAllAuthBlocks } from "../transport"
 import {
   isQbtMaindataResponse,
   isQbtTorrent,
@@ -142,6 +143,8 @@ export function invalidateSession(baseUrl: string): void {
 export function clearAllSessions(): void {
   sidCache.clear()
   authBlocks.clear()
+  // Transmission's auth blocks live in the shared transport.
+  clearAllAuthBlocks()
   clearAllStores()
 }
 

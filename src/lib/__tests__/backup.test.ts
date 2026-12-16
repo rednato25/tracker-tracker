@@ -370,6 +370,44 @@ describe("validateBackupJson", () => {
     expect(() => validateBackupJson(p)).toThrow("trackerSnapshots[0].polledAt")
   })
 
+  // The pattern alone passes both, and the insert throws on the Invalid Date they make.
+  it.each([
+    ["month 13", "2026-13-01T00:00:00.000Z"],
+    ["hour 25", "2026-03-09T25:00:00.000Z"],
+  ])("rejects a snapshot polledAt with %s", (_case, polledAt) => {
+    const p = validPayload()
+    ;(p.trackerSnapshots[0] as Record<string, unknown>).polledAt = polledAt
+    expect(() => validateBackupJson(p)).toThrow(
+      "trackerSnapshots[0].polledAt must be a valid ISO 8601 string"
+    )
+  })
+
+  it("rejects a tracker joined date that does not exist", () => {
+    const p = validPayload()
+    ;(p.trackers[0] as Record<string, unknown>).joinedAt = "2024-02-30"
+    expect(() => validateBackupJson(p)).toThrow(
+      "trackers[0].joinedAt must be a valid YYYY-MM-DD date"
+    )
+  })
+
+  it.each(["", "1.5", "0x10", " 5", "9223372036854775808"])(
+    "rejects a snapshot byte count of %j",
+    (value) => {
+      const p = validPayload()
+      ;(p.trackerSnapshots[0] as Record<string, unknown>).uploadedBytes = value
+      expect(() => validateBackupJson(p)).toThrow(
+        "trackerSnapshots[0].uploadedBytes must be a valid whole number"
+      )
+    }
+  )
+
+  it("accepts the largest signed bigint and null optional byte counts", () => {
+    const p = validPayload()
+    ;(p.trackerSnapshots[0] as Record<string, unknown>).uploadedBytes = "9223372036854775807"
+    ;(p.trackerSnapshots[0] as Record<string, unknown>).bufferBytes = null
+    expect(() => validateBackupJson(p)).not.toThrow()
+  })
+
   it("rejects download client with port out of range", () => {
     const p = validPayload() as unknown as Record<string, unknown>
     p.downloadClients = [

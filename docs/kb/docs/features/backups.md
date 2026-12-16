@@ -78,6 +78,12 @@ Set a retention count (1-365, default 14). Once exceeded, the oldest backups del
 - Your **current login password** (for confirmation)
 - For `.ttbak` encrypted backups, the backup password
 
+### Size limit
+
+Restore takes backup files up to 400 MB, one at a time. A reverse proxy in front of the app can have its own upload limit, so set it a little above 400 MB to leave room for the rest of the form. Nginx allows 1 MB unless you set `client_max_body_size`, as the [Nginx example](../getting-started/docker-config.md#reverse-proxy-examples) does.
+
+Restoring needs free memory of several times the backup's size, so restore a large backup when the server is not busy.
+
 ### What happens during restore
 
 1. The complete backup file is validated, including versions, row shapes, counts and relationships

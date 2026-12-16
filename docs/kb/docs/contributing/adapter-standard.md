@@ -1,6 +1,6 @@
 # Tracker adapter standard
 
-What a tracker adapter must do, written from what the thirteen existing adapters actually do. If
+What a tracker adapter must do, written from what the 28 existing adapters actually do. If
 you are adding a **site**, you probably want [adding-a-tracker.md](adding-a-tracker.md) instead;
 most new sites need a data file and no code at all.
 
@@ -15,13 +15,13 @@ most new sites need a data file and no code at all.
 
 An adapter turns one tracker **protocol** into a `TrackerStats`. It is not the place for facts
 about a site. Those live in `src/data/trackers/`, one file per site, as plain data: name, URL,
-ratio rules, user classes, content categories, logo. That folder holds 55 entries plus
+content categories, logo. That folder holds 77 entries (65 active trackers and 12 drafts) plus
 `_template.ts` and the `index.ts` barrel.
 
-**One adapter usually serves many sites.** `unit3d` serves 19, `gazelle` 9, `avistaz` 5,
-`nebulance` 2. The other nine adapters serve one site each today, but that is a fact about the
-world, not a licence to hardcode. If your site runs a platform that already has an adapter, you
-are adding a data file.
+**One adapter usually serves many sites.** `unit3d` serves 24, `gazelle` 8, `avistaz` 5,
+`nebulance` 2, `apime` 2, and `torrenttrader` 2. The other 22 adapters serve one site each today,
+but that is a fact about the world, not a licence to hardcode. If your site runs a platform that
+already has an adapter, you are adding a data file.
 
 **Per-site variation is configuration, not a branch.** `buildFetchOptions` in
 `src/lib/tracker-platforms/index.ts` reads `unit3dAuthStyle`, `gazelleAuthStyle`, `gazelleEnrich` and
@@ -39,7 +39,7 @@ export interface TrackerAdapter {
 }
 ```
 
-All thirteen implement both. `fetchRaw` is still declared optional at
+All 28 adapters implement both. `fetchRaw` is still declared optional at
 `src/lib/tracker-platforms/contract.ts`; treat it as required.
 
 ### 2.1 The null versus zero rule
@@ -172,6 +172,8 @@ matches on wording. Wording is an interface, not prose.
   such check.
 - `userAgent` is **required** for a cookie scraper, because the session is fingerprinted against
   the agent it was issued to. It is **optional** for a JSON API, where the transport supplies one.
+  A session the adapter logs in for itself passes none, and `loginRequest` and `fetchTrackerHtml`
+  send the app's.
 
 ### 2.6 fetchRaw and the debug view
 
@@ -214,11 +216,15 @@ it. Import it rather than writing it again.
 | `adapterFetch` | `helpers/adapter-fetch.ts` | Every JSON API request on the happy path. Applies the shared timeout, default User-Agent and proxy, refuses every redirect, throws on non-2xx. | Your own fetch, timeout, proxy branch or non-2xx message |
 | `adapterRequest` | `helpers/adapter-fetch.ts` | Same, but returns a non-2xx other than a redirect instead of throwing. Only when your API reports errors in the body of a non-2xx. | Reaching for this by default |
 | `fetchTrackerHtml` | `helpers/html-fetch.ts` | Every authenticated page fetch in a scraper. Handles headers, cookies, the redirect chain, the off-origin refusal. | A private fetch with a Cookie header, your own redirect following |
+| `loginRequest` | `helpers/login-session.ts` | Each request of a login flow that posts the user's password, where the adapter needs the Set-Cookie and Location of the answer. Same proxy, timeout and app User-Agent as the helpers above, never follows a redirect, and classifies a failure by transport. | Your own `fetch` or `proxyFetch` for a login, and the biome exception it would need |
+| `withLoginSession` | `helpers/login-session.ts` | The poll that runs on such a login. Caches the session per site and per whole credential set, and logs in again once on `SessionExpiredError`. | A private session map, a key without the password, a retry keyed on the message |
 | `pollError` | `helpers/poll-error.ts` | `fetchRaw`, on every 200 body `fetchStats` reads. Runs the function `fetchStats` reads it with and returns the message that function throws, or null. | Restating `fetchStats`'s checks inside `fetchRaw` |
 | `normalizeWhitespace` | `helpers/html-parse.ts` | Any text you compare against a literal label. Labels carry U+00A0, which an exact match will not survive. | `value.replace(/\s+/g, " ").trim()` |
 | `datePrefix` | `helpers/html-parse.ts` | Slicing `YYYY-MM-DD` off a site-printed datetime | Your own date regex |
 | `tryParseCount` | `helpers/html-parse.ts` | Any site-printed count. The first number in the text, commas stripped, decimals and sign kept, `undefined` when there is none. | `parseInt(text, 10)` with your own `NaN` test |
 | `tryParseSiteBytes` | `helpers/html-parse.ts` | Site-printed byte totals. Strips grouping commas and maps the page's decimal-looking labels to their binary unit (`kB`→`KiB`, `MB`→`MiB`, `GB`→`GiB`, `TB`→`TiB`), so both `1,024 kB` and `1 GiB` parse. Explicit IEC labels keep their stated unit. Returns `undefined` rather than throwing. | A private `parseBytes` wrapper with its own tolerances |
+| `tryParseCommaDecimalBytes` | `helpers/html-parse.ts` | Site-printed byte totals that use a decimal comma, as CZTeam does. | A private parser that strips the comma as if it were a thousands separator |
+| `isCloudflareChallenge`, `isCloudflareInterstitial` | `helpers/html-parse.ts` | Telling a Cloudflare challenge apart from the page you asked for. `isCloudflareChallenge` (the interstitial or a Turnstile widget) on an authenticated page; `isCloudflareInterstitial` on a login page, which can embed Turnstile of its own. | Your own `html.includes("cf_chl_opt")` test |
 | `requireBytes` | `helpers/bytes.ts` | A byte total a JSON API is contracted to send. Throws naming the host and the field when it is absent or not a number, because both byte totals are non-nullable `bigint` and cannot hold unknown. | `floatBytesToBigInt` straight off the wire, which answers `0n` for an absent field |
 | `presentClass` | `helpers/class-name.ts` | The class a JSON API sends as text for `group`. Returns it, or `null` when it is absent, blank or not a string. | `class ?? "Unknown"`, or `class \|\| null`, which keeps a whitespace-only class |
 | `computeRatio`, `computeBufferBytes` | `@/lib/data-transforms` | `ratio` and `bufferBytes` | Reading the tracker's ratio with no `computeRatio` fallback |
@@ -252,32 +258,26 @@ break them:
 All four return `null` because each value goes straight into a `TrackerStats` field (2.1). Reach
 for `tryParseCount` unless you are in one of those four shapes.
 
-**One helper that does not exist yet.** If you need it, promote it into `helpers/html-parse.ts`
-rather than adding another private copy:
-
-- The **Cloudflare challenge predicate**. The same three-condition test is copied in all five
-  scrapers, and three of them already throw the identical message.
-
 ---
 
 ## 4. Naming and file shape
 
 **Settled, not open questions.** Line 1 is the file's own path comment. The class is last,
 exported, and declares `fetchStats` before `fetchRaw`. The `fetchRaw` catch fallback is
-byte-identical everywhere: `err instanceof Error ? err.message : "Request failed"`. All five
-scrapers name their transport wrapper `fetchHtml`. Tests use `vi.spyOn(global, "fetch")` with
+byte-identical everywhere: `err instanceof Error ? err.message : "Request failed"`. Scrapers
+name their transport wrapper `fetchHtml`. Tests use `vi.spyOn(global, "fetch")` with
 `vi.restoreAllMocks()` in `beforeEach`, and there are no skipped or `.only` tests.
 
 | Rule | Dominant | Deviation |
 |---|---|---|
-| Class name flattens the filename | 11 of 13 | `GGnAdapter` and `DigitalCoreAdapter` keep the site's real casing. Do not rename them; the names are public. New adapters flatten. |
-| Helpers are module-scope functions | 12 of 13 | `gazelle.ts` puts one helper on the class as a `private async` that never touches `this`, so it cannot be unit-tested directly. |
+| Class name flattens the filename | 24 of 28 | `AnimeBytesAdapter`, `DigitalCoreAdapter`, `GGnAdapter` and `TorrentTraderAdapter` keep the site's real casing. Do not rename them; the names are public. New adapters flatten. |
+| Helpers are module-scope functions | 27 of 28 | `gazelle.ts` puts one helper on the class as a `private async` that never touches `this`, so it cannot be unit-tested directly. |
 | A prefix predicts the failure mode | Mixed | `parse*` throws, `tryParse*` returns `undefined`. Whatever it is called, "not reported" must reach `TrackerStats` as `null`. |
 | Label lookups compare exactly on normalized text | filelist, retrotoon | A bare `.includes(label)` matches any cell containing it, so "Last Access IP" satisfies a "Last Access" lookup. Normalize, then compare exactly, or anchor the regex. |
-| Ignoring the persisted `_apiPath` | 7 adapters | When the path is intrinsic to the platform, ignore `_apiPath` so a stale persisted value self-heals, and say so in one comment naming **your** intrinsic path. |
+| Ignoring the persisted `_apiPath` | 8 adapters | When the path is intrinsic to the platform, ignore `_apiPath` so a stale persisted value self-heals, and say so in one comment naming **your** intrinsic path. |
 | Date shape | No convention | Emit one shape and say which. The scheduler preserves a bare `YYYY-MM-DD` exactly as printed (`trackerDateStr`). Adapters still emit three shapes. |
 
-**The `Functions:` file header.** 10 of 13 adapters carry one and 4 of those are already wrong.
+**The `Functions:` file header.** 23 of 28 adapters carry one.
 Either generate and verify it in CI (7.7) or drop it. A manifest that is wrong half the time is
 worse than none, because a contributor trusts it and writes a duplicate helper. The path comment
 on line 1 stays either way.
@@ -355,8 +355,8 @@ dashes.
 - [ ] My fixture states where it came from and on what date.
 - [ ] No em dash, no `.only`, no `.skip`.
 - [ ] `pnpm tsc` and `pnpm test:run` pass. Both block CI.
-- [ ] `biome check .` reports nothing new. The tree currently carries 0 errors and 12 warnings;
-      compare against that baseline.
+- [ ] `biome check .` reports nothing new. The tree currently carries warnings but no errors;
+      your change must add no new warnings.
 
 ---
 
@@ -398,7 +398,7 @@ make a call like these, leave the comment.
 ## 7. What can be enforced mechanically
 
 This is the part that matters for a crowdsourced surface. Review attention does not scale, and
-four of ten drifted `Functions:` headers are the proof. Two precedents already exist:
+the absent or drifted `Functions:` headers are the proof. Two precedents already exist:
 `src/data/__tests__/tracker-registry.test.ts` is a CI conformance test that reads the crowdsourced
 data files and fails the PR on a bad entry, and `biome.json` already carries an error-level
 `noRestrictedImports` with a scoped `overrides` block.
@@ -409,11 +409,11 @@ Ordered by value per unit of effort.
 
 | Change | Enforces |
 |---|---|
-| `fetchRaw?` becomes `fetchRaw` on `TrackerAdapter` (`types.ts:308`) | An adapter without a debug path stops compiling. All 13 already implement it, so this is free. |
-| `platformMeta?: PlatformMeta` instead of restating the ten-member union | A new meta type can no longer be added to one list and missed in the other. |
+| `fetchRaw?` becomes `fetchRaw` on `TrackerAdapter` (`types.ts:308`) | An adapter without a debug path stops compiling. All 28 already implement it, so this is free. |
+| `platformMeta?: PlatformMeta` instead of restating the meta union | A new meta type can no longer be added to one list and missed in the other. |
 | `PlatformMetaMap` keyed `Partial<Record<PlatformType, ...>>` | An unknown platform key fails to compile, where today it is silent. |
 
-**Done.** `fetchRaw` is required, the ten-member union is declared once, a compile-time assertion
+**Done.** `fetchRaw` is required, the meta union is declared once, a compile-time assertion
 rejects a meta registered under a platform that does not exist, and `GazelleCommunity`'s comment
 counts are optional, so no type forces a fabricated zero.
 
@@ -424,7 +424,7 @@ One file iterating `VALID_PLATFORM_TYPES` minus `custom` through `getAdapter`. P
 | Check | How | Catches |
 |---|---|---|
 | **No credential leak** | Build a credential containing a unique canary. Mock `fetch` to reject and to return 401. Assert no `label`, `endpoint`, `error` or thrown message contains the canary. | The rule that today depends entirely on adapter discipline. The most valuable check here. |
-| **Timeout names the host** | Mock `fetch` to reject with a `TimeoutError`. Assert the message contains the hostname. | All 13 at once. |
+| **Timeout names the host** | Mock `fetch` to reject with a `TimeoutError`. Assert the message contains the hostname. | Every adapter at once. |
 | **`fetchRaw` shape** | Every entry has a string `label`, a string `endpoint`, and an `error` that is a string or null. | Structural drift in the debug contract. |
 | **Title Case label** | `/^[A-Z]/` on every label. | Future repeats. |
 | **Bad credentials throw** | Pass a malformed blob to `fetchRaw`, assert it rejects rather than resolving with a call list. | The "parse outside the try" rule, currently unanimous and unprotected. |

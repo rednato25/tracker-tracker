@@ -5,7 +5,7 @@ description: Export, schedule, encrypt, and restore Tracker Tracker backups.
 
 # Backups
 
-Tracker Tracker backs up your configuration and history. Download backups manually whenever you want, or set up automatic scheduled backups that save to disk on the server.
+Tracker Tracker backs up your configuration and history. Run a manual backup whenever you want, or set up automatic scheduled backups. Both save to the server's storage path; a manual backup downloads to your browser only if that write fails.
 
 ## What Gets Backed Up
 
@@ -17,7 +17,7 @@ Tracker Tracker backs up your configuration and history. Download backups manual
 | Download client configurations                                  | ✓          | Encrypted (credentials)                         |
 | Tag groups & notification targets                               | ✓          | All destinations                                |
 | **Your login password**                                         | ✗          | Never exported; use current password to restore |
-| Encryption salt                                                 | ✓          | Included so restored ciphertext can be re-keyed |
+| Encryption salt                                                 | ✓          | Included so ciphertext can be re-keyed; your current salt is never replaced |
 | Encrypted scheduler key                                         | ✗          | Destination-specific; cleared on restore        |
 | **Failed login counters**                                       | ✗          | Reset to zero on restore                        |
 | Transient state (last poll time, errors, cached torrents)       | ✗          | Not persisted                                   |
@@ -51,7 +51,7 @@ This is useful if you store backups in cloud storage, send them offsite, or anyw
 
 ## Exporting a Backup Manually
 
-Go to **Settings → Backups** and click **Export Now**. Manual exports download to your browser and don't save to the server.
+Go to **Settings → Backups** and click **Export Now**. Manual backups save to the storage path and appear in **Recent Backups**. If the disk write fails, the browser downloads the file instead.
 
 ![Backup export and restore UI](../assets/images/backups-exportAndRestore.png)
 
@@ -65,7 +65,7 @@ Scheduled backups run automatically at **03:00 server time**.
 | Weekly    | Every Monday at 03:00            |
 | Monthly   | First day of each month at 03:00 |
 
-They save to the storage path you set in **Settings → Backups** and show up in your backup history.
+They save to the storage path you set in **Settings → Backups** and show up in **Recent Backups**.
 
 ### Retention
 
@@ -110,7 +110,7 @@ from backup content.
 Restoring from a different Tracker Tracker instance with a different password? The app re-encrypts sensitive fields automatically. If a field can't be re-encrypted (i.e., the backup was encrypted with an unknown password), it's cleared. For TOTP, the restore screen tells you if 2FA is disabled, so re-enable it after restoring.
 
 !!! warning "TOTP after a cross-instance restore"
-    If 2FA was active but can't be carried over, it'll be disabled. Re-enroll in **Settings → Security** after the restore.
+    If 2FA was active but can't be carried over, it'll be disabled. Re-enroll in **Settings → General** after the restore.
 
 ![Backup configuration: encryption, scheduling, and storage path](../assets/images/backups-configuration.png)
 
@@ -121,5 +121,5 @@ Restoring from a different Tracker Tracker instance with a different password? T
 | Scheduled backups | Off     | Enable automatic backups on a schedule                      |
 | Frequency         | Daily   | How often to run: daily, weekly, or monthly                 |
 | Retention count   | 14      | How many backups to keep (1-365)                            |
-| Encrypt backups   | Off     | Add an extra encryption layer to scheduled backups (.ttbak) |
-| Storage path      | —       | Server directory where scheduled backups are saved          |
+| Encrypt backups   | Off     | Add an extra encryption layer to manual and scheduled backups (.ttbak) |
+| Storage path      | `/data/backups` | Server directory where manual and scheduled backups are saved |

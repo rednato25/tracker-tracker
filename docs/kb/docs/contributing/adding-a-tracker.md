@@ -1,8 +1,6 @@
 # Adding a Tracker to the Registry
 
-Adding a new tracker on a platform the app already supports (UNIT3D, Gazelle,
-AvistaZ, MAM, and the other bundled adapters) requires one file and two lines in
-the barrel export. No adapter code needed.
+Adding a new tracker on an **existing platform** requires one file and two lines in the barrel export. No adapter code needed.
 
 If your tracker runs on a new platform, read [Tracker API Responses](tracker-responses.md) first, because you'll need to write an adapter before adding the registry entry.
 
@@ -11,6 +9,8 @@ If your tracker runs on a new platform, read [Tracker API Responses](tracker-res
 ## Before you open a pull request
 
 Branch from `main` and open your pull request against `main`. Keep one task per pull request; the tracker registry tests run on every pull request.
+
+If the tracker's response differs from the example for its platform, include a redacted sample as [Sharing a Response Sample](tracker-responses.md#sharing-a-response-sample) describes.
 
 ---
 
@@ -52,7 +52,7 @@ Full template:
 //
 // Copy this file to add a new tracker to the registry.
 //
-// 1. Duplicate this file and rename it to your tracker's slug (e.g. mytracker.ts)
+// 1. Duplicate this file and rename it to your tracker's slug (mytracker.ts)
 // 2. Fill in all fields below. Every field must be present (use "" / [] / false
 //    rather than omitting). See inline comments for guidance.
 // 3. Export from src/data/trackers/index.ts (add to the barrel + ALL_TRACKERS array)
@@ -64,85 +64,107 @@ Full template:
 // Allowed content categories:
 //   Movies, TV, Music, Games, Apps, Sports, Books, Audiobooks, Comics,
 //   Manga, Anime, XXX, Documentaries, Education, Tutorials, Fanres,
-//   iOS Apps, Graphics, Audio
 //
 // Validator checks:
 //   - slug: lowercase letters and hyphens only
-//   - platform: "unit3d" | "gazelle" | "ggn" | "nebulance" | "mam" | "avistaz" | "digitalcore" | "filelist" | "btn" | "iptorrents" | "torrentleech" | "hawke" | "retrotoon" | "tr4ker" | "c411" | "mteam" | "portugas" | "carpt" | "v3x" | "custom"
+//   - platform: "unit3d" | "gazelle" | "ggn" | "nebulance" | "mam" | "avistaz" | "digitalcore" | "filelist" | "btn" | "iptorrents" | "torrentleech" | "hawke" | "retrotoon" | "tr4ker" | "c411" | "mteam" | "portugas" | "carpt" | "v3x" | "apime" | "animebytes" | "luminance" | "czteam" | "teamhd" | "fileiplay" | "hdspace" | "torrenttrader" | "milkie" | "custom"
 //   - apiPath must match platform default:
-//       unit3d     → "/api/user"
-//       gazelle    → "/ajax.php"
-//       ggn        → "/api.php"
-//       nebulance  → "/api.php"
-//       mam        → "/jsonLoad.php"
-//   - url: https only
+//       unit3d   → "/api/user"
+//       gazelle  → "/ajax.php"
+//       ggn      → "/api.php"
+//       avistaz  → "/profile"
+//       (the full per-platform table is under apiPath in the Field Reference)
+//   - url: the https origin only, no path, port or trailing slash
 //   - contentCategories: values must come from the allowed list above
 //   - language: required
 //   - rules: required (minimumRatio, seedTimeHours, loginIntervalDays as numbers)
+//   - rules.satisfactionMode: optional, "any" or "all". Only from the site's own wording
+//   - defunct: true requires defunctDate and defunctMessage
+//   - defunctDate: "YYYY-MM-DD" (same shape as a tracker's joinedAt)
+//   - defunctLink: https only, if present
 
 import type { TrackerRegistryEntry } from "@/data/tracker-registry"
 
 export const mytracker: TrackerRegistryEntry = {
   // ── Identity ────────────────────────────────────────────────────────
-  slug: "mytracker", // lowercase, hyphens only (e.g. "my-tracker")
+  slug: "mytracker", // lowercase, hyphens only ("my-tracker")
   name: "My Tracker", // display name
-  abbreviation: "", // short code (e.g. "ATH", "RED"), "" if none
-  url: "https://example.com", // base URL (https only)
+  abbreviation: "", // short code ("ATH", "RED"). "" if none
+  url: "https://example.com", // https origin only
   description: "TODO", // 1-2 sentence overview
 
   // ── Platform & API ──────────────────────────────────────────────────
-  platform: "unit3d", // "unit3d" | "gazelle" | "ggn" | "nebulance" | "mam" | "avistaz" | "digitalcore" | "filelist" | "btn" | "iptorrents" | "torrentleech" | "hawke" | "retrotoon" | "tr4ker" | "c411" | "mteam" | "portugas" | "carpt" | "v3x" | "custom"
+  platform: "unit3d", // "unit3d" | "gazelle" | "ggn" | "nebulance" | "mam" | "avistaz" | "digitalcore" | "filelist" | "btn" | "iptorrents" | "torrentleech" | "hawke" | "retrotoon" | "tr4ker" | "c411" | "mteam" | "portugas" | "carpt" | "v3x" | "apime" | "animebytes" | "luminance" | "czteam" | "teamhd" | "fileiplay" | "hdspace" | "torrenttrader" | "milkie" | "custom"
   // Platform-specific fields (uncomment for your platform):
-  //   gazelleAuthStyle: "token",   // gazelle only, "token" | "raw"
-  //   gazelleEnrich: true,         // gazelle only, enables enrichment call
-  //   unit3dAuthStyle: "bearer",   // unit3d only, "bearer" | "query"
-  apiPath: "/api/user", // unit3d: "/api/user" | gazelle: "/ajax.php" | ggn: "/api.php" | mam: "/jsonLoad.php"
+  //   gazelleAuthStyle: "token",   // gazelle only. "token" | "raw"
+  //   gazelleEnrich: true,         // gazelle only. Enables enrichment call
+  //   unit3dAuthStyle: "bearer",   // unit3d only. "bearer" | "query"
+  //   apimeAuthStyle: "raw",       // apime only. "raw" | "bearer"
+  //   apimeClassMap: {},           // apime only. Numeric class id -> site class name
+  apiPath: "/api/user", // unit3d: "/api/user" | gazelle: "/ajax.php" | ggn: "/api.php"
 
   // ── Content ─────────────────────────────────────────────────────────
-  specialty: "", // what the tracker is known for (e.g. "HD Movies", "Anime")
+  specialty: "", // what the tracker is known for ("HD Movies", "Anime")
   contentCategories: [], // see allowed list in header
   language: "English",
 
   // ── Visual ──────────────────────────────────────────────────────────
   color: "#000000", // hex accent color for the tracker's detail page
-  logo: "", // "/tracker-logos/mytracker_logo.svg", file must exist in public/, "" if none
-  // bonusName: "TL Points", // optional, the tracker's own name for bonus points, omit if it says seedbonus
+  logo: "", // "/tracker-logos/mytracker_logo.svg". File must exist in public/ or "" if none
+  // bonusName: "TL Points", // optional. The tracker's own name for bonus points. Omit if it says seedbonus
 
   // ── External Links ──────────────────────────────────────────────────
-  trackerHubSlug: "", // slug on trackerhub.xyz, if listed, "" if none
-  statusPageUrl: "", // external status page URL, "" if none
+  trackerHubSlug: "", // slug on trackerhub.xyz, if listed. "" if none
+  statusPageUrl: "", // external status page URL. "" if none
+  // announceHosts: ["flacsfor.me"], // optional. Domains torrents announce on, checked in your client. Omit if unchecked. Registrable domains only, never a URL or subdomain
 
   // ── Community ───────────────────────────────────────────────────────
-  userClasses: [], // [{ name: "Power User", requirements: "Upload ≥ 100 GiB" }]
+  // Lowest to highest. Flag staff/donor classes outsideLadder: "above" and
+  // demotion/administrative states "below"; unset means earned by stats.
+  userClasses: [], // [{ name: "Power User", requirements: "Upload ≥ 100 GiB" }, { name: "Uploader", requirements: "Staff", outsideLadder: "above" }]
   releaseGroups: [], // [{ name: "GrpName", description: "Encodes" }] or ["GrpName"]
-  bannedGroups: [], // ["GroupName"], groups explicitly banned by the tracker
-  notableMembers: [], // ["handle"], notable community figures
+  bannedGroups: [], // ["GroupName"]. Groups explicitly banned by the tracker
+  notableMembers: [], // ["handle"]. Notable community figures
 
   // ── Rules ───────────────────────────────────────────────────────────
   rules: {
     minimumRatio: 0, // 0 = no minimum
     seedTimeHours: 0, // 0 = no minimum
     loginIntervalDays: 0, // 0 = no login interval policy
-    // fulfillmentPeriodHours: 72,      // optional, hours to complete H&R seeding
-    // hnrBanLimit: 3,                  // optional, number of H&Rs before ban
-    // fullRulesMarkdown: `...`,        // optional, detailed rules as markdown string
+    // satisfactionMode: "any",         // optional. "any" = meeting seedTimeHours OR
+    //                                  // minimumRatio clears a torrent, "all" = both.
+    //                                  // Set it only from the tracker's own wording.
+    //                                  // Omitted, seed time alone decides and
+    //                                  // minimumRatio stays account-level.
+    // fulfillmentPeriodHours: 72,      // optional. Hours to complete H&R seeding
+    // hnrBanLimit: 3,                  // optional. Number of H&Rs before ban
+    // fullRulesMarkdown: [],             // optional. Detailed rules as markdown string[]
   },
 
   // ── Status ──────────────────────────────────────────────────────────
   warning: false, // true if the tracker has a known issue or is at risk
-  warningNote: "", // short description of the warning, "" if none
+  warningNote: "", // short description of the warning. "" if none
+  // Defunct = permanently shut down, not merely offline or unreachable. Setting
+  // this shows a banner prompting the user to archive their tracker. Omit all
+  // four fields for a live tracker; setting defunct: true requires the date and
+  // the message. A defunct tracker's API is gone, so this can only be recorded
+  // by hand here. It can never come from the adapter.
+  // defunct: true,
+  // defunctMessage: "",   // one short factual line, "Example has shut down."
+  // defunctDate: "",      // "YYYY-MM-DD". The shutdown date, "2026-05-11"
+  // defunctLink: "",      // https:// announcement (forum post, reddit thread). Omit if none
 
   // ── Flags ───────────────────────────────────────────────────────────
   draft: true, // remove (or set false) once all required fields are filled in
   supportsTransitPapers: false, // true if the tracker supports transit papers export
-  profileUrlPattern: "", // e.g. "/user.php?id={id}", required when supportsTransitPapers: true
+  profileUrlPattern: "", // "/user.php?id={id}". Required when supportsTransitPapers: true
 
   // ── Stats (omit this block entirely if no real data is available) ───
   // stats: {
   //   userCount: undefined,
   //   activeUsers: undefined,
   //   torrentCount: undefined,
-  //   seedSize: undefined,    // e.g. "500 TiB"
+  //   seedSize: undefined,    // "500 TiB"
   //   statsUpdatedAt: undefined, // ISO 8601 date string
   // },
 }
@@ -194,7 +216,13 @@ abbreviation: "" // no abbreviation
 
 Type: `string`
 
-The base URL including protocol. HTTPS only, no trailing slash.
+The site's https origin, with a lowercase host and nothing after it. A path,
+port, query or trailing slash fails CI, and the error names the origin it
+expects.
+
+Use the host the site answers on without a redirect. Tracker API requests
+don't follow redirects, so a site that sends its bare domain to www keeps the
+www (`https://www.myanonamouse.net`, not `https://myanonamouse.net`).
 
 ```typescript
 url: "https://blutopia.cc"
@@ -205,8 +233,8 @@ The adapter appends `apiPath` to this URL to make API requests.
 `apiPath` is always a relative path beginning with `/`, and this is enforced by
 both the registry test and `scripts/validate-trackers.ts`. If a tracker serves
 its API from a different host, that host belongs in its adapter as a module
-constant, not in the registry; see `btn.ts`. Putting an absolute URL in
-`apiPath` would persist it into every user's row with no migration path back.
+constant, not in the registry; see `btn.ts`. An absolute URL in `apiPath`
+would silently replace `url` wherever an adapter resolves the path against it.
 
 #### `description`
 
@@ -224,14 +252,14 @@ description: "The largest general music tracker (also has some software). Has an
 
 #### `platform`
 
-Type: `"unit3d" | "gazelle" | "ggn" | "nebulance" | "mam" | "avistaz" | "digitalcore" | "filelist" | "btn" | "iptorrents" | "torrentleech" | "hawke" | "retrotoon" | "tr4ker" | "c411" | "mteam" | "portugas" | "carpt" | "v3x" | "custom"`
+Type: `"unit3d" | "gazelle" | "ggn" | "nebulance" | "mam" | "avistaz" | "digitalcore" | "filelist" | "btn" | "iptorrents" | "torrentleech" | "hawke" | "retrotoon" | "tr4ker" | "c411" | "mteam" | "portugas" | "carpt" | "v3x" | "apime" | "animebytes" | "luminance" | "czteam" | "teamhd" | "fileiplay" | "hdspace" | "torrenttrader" | "milkie" | "custom"`
 
 Which adapter handles API requests. This tells the scheduler how to fetch stats. Pick the one that matches the tracker's software.
 
 | Platform         | What it means                                               |
 | ---------------- | ----------------------------------------------------------- |
 | `"unit3d"`       | Runs UNIT3D                                                 |
-| `"gazelle"`      | Runs Gazelle or a fork (Orpheus, Gazelle-Music, etc.)       |
+| `"gazelle"`      | Runs Gazelle or a fork (such as Orpheus or Gazelle-Music)       |
 | `"ggn"`          | GazelleGames only, has its own custom API                   |
 | `"nebulance"`    | Uses Nebulance's API                                        |
 | `"mam"`          | MyAnonaMouse, cookie-based auth via `mam_id`                |
@@ -245,10 +273,19 @@ Which adapter handles API requests. This tells the scheduler how to fetch stats.
 | `"retrotoon"`    | RetroToon World, cookie auth + profile scraping             |
 | `"tr4ker"`       | TR4KER, API key against `/api/me`                           |
 | `"c411"`         | C411, Bearer API key against `/api/user/profile`            |
-| `"mteam"`        | M-Team, API key against `/api/member/profile`               |
+| `"mteam"`        | M-Team, API key against `/api/member/profile`                |
 | `"portugas"`     | Portugas, cookie auth + profile scraping                    |
 | `"carpt"`        | CarPT, NexusPHP cookie auth + profile scraping              |
-| `"v3x"`          | V3X, cookie auth against `api.v3x.club/auth/me`             |
+| `"v3x"`          | V3X, cookie auth + JSON API                                 |
+| `"apime"`        | RetroFlix and SpeedApp, API key against `/api/me`           |
+| `"animebytes"`   | AnimeBytes, key and username against `/api/stats/personal`  |
+| `"luminance"`    | Luminance, username/password login + profile scraping       |
+| `"czteam"`       | CZTeam, cookie auth + profile scraping                      |
+| `"teamhd"`       | TeamHD, cookie auth + profile scraping                      |
+| `"fileiplay"`    | FileIplay, username/password login + profile scraping       |
+| `"hdspace"`      | HD-Space, cookie auth + profile scraping                    |
+| `"torrenttrader"`| TorrentTrader, cookie auth + profile scraping               |
+| `"milkie"`       | Milkie, API key against `/api/v1/auth`                      |
 | `"custom"`       | Placeholder, not implemented yet                            |
 
 #### `gazelleAuthStyle`
@@ -291,6 +328,23 @@ unit3dAuthStyle: "bearer" // Blutopia (UNIT3D v8+)
 
 Only include this field for UNIT3D trackers.
 
+#### `apimeAuthStyle`
+
+Type: `"raw" | "bearer"`, APIME trackers only
+
+Controls how the API key is sent in the request.
+
+- `"raw"` sends the key directly in the `Authorization` header (the default)
+- `"bearer"` sends `Authorization: Bearer TOKEN`
+
+Only include this field for APIME trackers. RetroFlix and SpeedApp use `"bearer"`.
+
+#### `apimeClassMap`
+
+Type: `Record<string, string>`, APIME trackers only
+
+Maps the numeric class id the API reports to the site's class name. Omit it when the tracker exposes no class.
+
 #### `apiPath`
 
 Type: `string`
@@ -303,12 +357,30 @@ The path appended to `url` for API requests. Must match the platform's actual en
 | `gazelle`   | `/ajax.php` |
 | `ggn`       | `/api.php` |
 | `nebulance` | `/api.php` |
+| `mam`       | `/jsonLoad.php` |
 | `avistaz`   | `/profile` |
+| `digitalcore` | `/api/v1/status` |
+| `filelist`  | `/userdetails.php` |
+| `btn`       | `/` |
+| `iptorrents` | `/profile` |
+| `torrentleech` | `/profile` |
+| `hawke`     | `/api/profile` |
+| `retrotoon` | `/userdetails.php` |
+| `tr4ker`    | `/api/me` |
 | `c411`      | `/api/user/profile` |
 | `mteam`     | `/api/member/profile` |
 | `portugas`  | `/` |
 | `carpt`     | `/userdetails.php` |
 | `v3x`       | `/auth/me` |
+| `apime`     | `/api/me` |
+| `animebytes` | `/api/stats/personal` |
+| `luminance` | `/user.php` |
+| `czteam`    | `/userdetails.php` |
+| `teamhd`    | `/index.php` |
+| `fileiplay` | `/profile` |
+| `hdspace`   | `/index.php?page=usercp` |
+| `torrenttrader` | `/account.php` |
+| `milkie`    | `/api/v1/auth` |
 
 Almost all trackers use the platform default. Only change it if you've verified the tracker deviates.
 
@@ -338,8 +410,7 @@ The categories of content hosted on the tracker. Must use values from the allowe
 
 ```md
 Movies, TV, Music, Games, Apps, Sports, Books, Audiobooks, Comics,
-Manga, Anime, XXX, Documentaries, Education, Tutorials, Fanres,
-iOS Apps, Graphics, Audio
+Manga, Anime, XXX, Documentaries, Education, Tutorials, Fanres
 ```
 
 ```typescript
@@ -412,11 +483,25 @@ trackerHubSlug: ""
 
 Type: `string`
 
-URL to an external status page. Many trackers have one at `trackerstatus.info`. Use `""` if none.
+URL to an external status page. Use `""` if none.
 
 ```typescript
 statusPageUrl: "https://status.aither.cc/status/aither"
 statusPageUrl: ""
+```
+
+#### `announceHosts`
+
+Type: `string[]`
+
+Optional. The domains this tracker's torrents announce on. A torrent without a tracker tag is matched by its announce domain. The site's own domain always matches, but Redacted's site is redacted.sh and its torrents announce on flacsfor.me, so without this field those torrents stay unmatched.
+
+If you're a member, open one of the tracker's torrents in your client and look at its tracker URL (in qBittorrent, the **Trackers** tab). List only its domain, even when that is the site's own. If you're not a member or haven't checked, leave the field out. Don't write an empty list, because a present field says someone checked.
+
+Write each one as its registrable domain, `flacsfor.me` rather than `tracker.flacsfor.me`. Matching ignores subdomains, so the short form covers every announce host under it. An announce URL can carry your passkey in its path, its query string or a subdomain, so never paste the URL or a subdomain copied from it. The registry test and `scripts/validate-trackers.ts` reject both, and an empty list too. If you push a passkey by mistake, reset it on the tracker, because it stays in the PR's history after you remove it.
+
+```typescript
+announceHosts: ["flacsfor.me"]
 ```
 
 ---
@@ -486,104 +571,14 @@ stats: {
   userCount?: number
   activeUsers?: number
   torrentCount?: number
-  seedSize?: string       // e.g. "500 TiB"
+  seedSize?: string       // such as "500 TiB"
   statsUpdatedAt?: string // ISO 8601 date string
 }
 ```
 
 ---
 
-## 3. User Classes
-
-The `userClasses` array documents the tracker's rank/class system. Each entry is a `TrackerUserClass`:
-
-```typescript
-interface TrackerUserClass {
-  name: string // required, display name of the class
-  requirements?: string // what it takes to reach this class
-  perks?: RankPerk[] // structured perks (optional, rarely populated)
-  icon?: string // path to an icon (optional)
-  outsideLadder?: "above" | "below" // see below; leave unset for classes earned by stats
-}
-```
-
-For most trackers, `name` and `requirements` are enough. Write `requirements` as a human-readable summary. Hit the key numeric thresholds (upload, ratio, account age, seed count) without being exhaustive.
-
-List classes lowest to highest. The dashboard's Ranks section draws the list as a stack, one rung per class earned by stats, lit up to the member's current class. Flag everything else with `outsideLadder` or it is drawn as a rung nobody can reach:
-
-- `"above"` for classes granted by staff, donation or invitation (Uploader, Trustee, VIP by donation, anything bought mid-ladder). A member holding one shows a full stack under that name.
-- `"below"` for ratio demotions and administrative states (Leech, Banned, Validating, Parked). A member holding one shows an empty stack under that name.
-
-Only flag a bottom class when it is a penalty. LST's "Leech" is its entry class and stays unflagged.
-
-```typescript
-// From aither.ts, upload-based progression
-userClasses: [
-  {
-    name: "Leech",
-    requirements: "Ratio below 0.4 — download privileges revoked",
-    outsideLadder: "below",
-  },
-  { name: "Phobos", requirements: "Ratio ≥ 0.4. 4 download slots" },
-  {
-    name: "Zeus",
-    requirements:
-      "Upload ≥ 2 TiB or seed size ≥ 2 TiB, ratio ≥ 0.6, age ≥ 3 months, avg seedtime ≥ 10 days. 25 download slots",
-  },
-  // ...
-  // Staff-assigned ranks follow community ranks
-  {
-    name: "Uploader",
-    requirements: "Staff — role model uploader. Freeleech, H&R immune",
-    outsideLadder: "above",
-  },
-]
-```
-
-```typescript
-// From redacted.ts, simpler progression
-userClasses: [
-  { name: "User", requirements: "Default class on registration" },
-  { name: "Member", requirements: "1 week, 10 GB up, ratio above 0.65" },
-  { name: "Power User", requirements: "2 weeks, 5 uploads, 25 GB up, ratio above 0.65" },
-]
-```
-
-```typescript
-// From gazellegames.ts, achievement-point based
-userClasses: [
-  { name: "Amateur", requirements: "Default starting class" },
-  {
-    name: "Gamer",
-    requirements:
-      "600 achievement points. Invites, requests, collections, Top 10, peerlists, mass downloader",
-  },
-]
-```
-
-If the tracker has no formal class system, leave the array empty:
-
-```typescript
-userClasses: []
-```
-
-The `perks` array accepts structured perk objects for when you want machine-readable perk data:
-
-```typescript
-perks: [
-  { type: "freeleech", label: "Freeleech on all torrents" },
-  { type: "hnr-immune", label: "H&R immunity" },
-  { type: "download-slots", label: "50 download slots" },
-]
-```
-
-Valid `RankPerkType` values: `"download-slots"`, `"upload"`, `"invite"`, `"freeleech"`, `"double-upload"`, `"hnr-immune"`, `"mod-bypass"`, `"custom"`.
-
-Structured perks are not required. A plain `requirements` string is enough for the UI to display the information.
-
----
-
-## 4. Release Groups
+## 3. Release Groups
 
 The `releaseGroups` field accepts a mixed array, and entries can be either a plain string or a `ReleaseGroup` object:
 
@@ -601,11 +596,11 @@ Use the object form when you have something useful to say about what the group r
 ```typescript
 // From aither.ts, objects with descriptions
 releaseGroups: [
-  { name: "ATELiER", description: "Main house group — high-quality 1080p encodes and remuxes" },
-  { name: "Kitsune", description: "Primary — WEB-DL" },
+  { name: "ATELiER", description: "Main house group for high-quality 1080p encodes and remuxes" },
+  { name: "Kitsune", description: "Primary for WEB-DL" },
   {
     name: "MainFrame",
-    description: "Primary — 2160p encodes, secondary 1080p encodes and remuxes",
+    description: "Primary for 2160p encodes, secondary for 1080p encodes and remuxes",
   },
   { name: "ARTiCUN0" }, // object without description, name only
 ]
@@ -625,120 +620,7 @@ bannedGroups: ["EVO", "FGT", "YIFY", "YTS"]
 
 ---
 
-## 5. Rules
-
-The `rules` field documents the tracker's seeding and account policies. The type:
-
-```typescript
-interface TrackerRules {
-  minimumRatio: number // required, 0 = no minimum
-  seedTimeHours: number // required, 0 = no minimum
-  satisfactionMode?: "any" | "all" // how the two above combine; omit unless verified
-  loginIntervalDays: number // required, days before account is disabled; 0 = no policy
-  fulfillmentPeriodHours?: number // total hours allowed to complete H&R seeding
-  hnrBanLimit?: number // number of active H&Rs before downloading is blocked
-  fullRulesMarkdown?: string[] // the full rules as markdown lines, array-join format
-}
-```
-
-`minimumRatio`, `seedTimeHours`, and `loginIntervalDays` remain required for
-read compatibility. Use `0` to mean "not enforced." For new entries, prefer
-`requiredAccountRatio` and `requiredTorrentRatio`: **0 means a confirmed no
-requirement, null means unknown, and an omitted field falls back to the legacy
-value.** The app never copies the account ratio into the per-torrent rule unless
-the entry already declared `satisfactionMode` before P03.
-
-```typescript
-// From nebulance.ts, ratioless tracker
-rules: {
-  minimumRatio: 0,      // ratioless
-  seedTimeHours: 72,
-  loginIntervalDays: 90,
-}
-```
-
-```typescript
-// From aither.ts, full policy
-rules: {
-  minimumRatio: 0.4,
-  seedTimeHours: 120,
-  loginIntervalDays: 90,
-  fulfillmentPeriodHours: 480,  // 20 days to complete H&R seeding
-  hnrBanLimit: 3,               // 3 active H&Rs → downloads blocked
-  fullRulesMarkdown: "...",
-}
-```
-
-### satisfactionMode
-
-`satisfactionMode` says how `seedTimeHours` and the per-torrent ratio combine when the app decides whether a single torrent is done seeding. New entries should set `requiredTorrentRatio`; legacy entries that set a mode continue to use `minimumRatio` as the torrent ratio. It is optional and deliberately opt-in.
-
-- `"any"` means either threshold clears a torrent. TorrentLeech states this outright: seed to 1:1, **or** seed for your user class's minimum time.
-- `"all"` means both must be met.
-- Omitted, the app judges on seed time alone and `minimumRatio` keeps its other job, the account-level figure behind the ratio-danger alert and the analytics baseline.
-
-Set it only from the tracker's own wording, and quote that wording in a comment above the rule. Setting `"any"` where the tracker means "and" marks torrents satisfied that are not, which is how hit and runs are earned. Leaving it off is always safe.
-
-A mode needs a non-zero `seedTimeHours`, `requiredTorrentRatio`, or legacy `minimumRatio` to act on. The registry test suite rejects one that has neither.
-
-```typescript
-// From torrentleech.ts
-rules: {
-  // wiki.torrentleech.org/doku.php/hnr: "There are two ways for you to give
-  // back to the community" - seed to at least 1:1, OR seed for the minimum
-  // time required for your user class.
-  minimumRatio: 1.0,
-  seedTimeHours: 240,        // 10 days, the longest class requirement
-  satisfactionMode: "any",
-  loginIntervalDays: 0,
-}
-```
-
-### Provenance for action fields
-
-Actions and the calculator read rules through `resolveTrackerRules()` in
-`src/lib/tracker-rules.ts`. It returns the values plus a provenance record for
-account ratio, per-torrent ratio, accounted transfer, H&R, login and seeding:
-
-```typescript
-provenance: {
-  accountRatio: {
-    source: "manual" | "api" | "snapshot" | "unknown",
-    verifiedAt: "2026-01-01T00:00:00.000Z" | null,
-    timestampKind: "metric" | "snapshot" | "unknown",
-    freshness: "fresh" | "stale" | "unknown",
-    note?: string,
-  },
-  // ...
-}
-```
-
-Do not invent `verifiedAt` dates. Without an explicit confirmation record the
-source is `"unknown"`. A poll value may carry a snapshot timestamp; that says
-the snapshot's age, not that every metric was independently verified. A manual
-`lastAccessAt` marker is login evidence; opening the tracker or polling its API
-is not. Tests should use synthetic rules rather than claiming a real tracker was
-verified.
-
-For `fullRulesMarkdown`, use array-join format. It keeps diffs clean and avoids multiline template literal indentation issues:
-
-```typescript
-fullRulesMarkdown: [
-  "## Golden Rules",
-  "**1.** Do not defy the expressed wishes of the staff.",
-  "**2.** Access is a privilege, not a right.",
-  "",
-  "## Ratio System",
-  "Required ratio starts at 0.00 and rises as you download more.",
-  "",
-  "## Seeding Rules",
-  "- Torrents must be seeded for **72 hours** after snatching.",
-].join("\n"),
-```
-
----
-
-## 6. Register in the Barrel File
+## 4. Register in the Barrel File
 
 Open `src/data/trackers/index.ts` and add in three places (alphabetized):
 
@@ -765,7 +647,7 @@ The const name must match what you exported from your tracker file.
 
 ---
 
-## 7. Verify It Works
+## 5. Verify It Works
 
 ### Type check
 
@@ -796,10 +678,10 @@ If the tracker appears in search results and polls successfully, the registry en
 
 ---
 
-## 8. Adding a Whole New Platform
+## 6. Adding a Whole New Platform
 
 Everything above covers adding a tracker to a platform that already has an
-adapter. If the tracker runs software we don't support yet, a registry entry
+adapter. If the tracker runs software Tracker Tracker doesn't support yet, a registry entry
 alone is not enough. It will show up in the picker and then fail at poll time.
 
 A new platform touches five places. Miss any one and the tracker is either
@@ -810,16 +692,21 @@ invisible or unusable:
 | 1 | The adapter itself | `src/lib/tracker-platforms/adapters/<platform>.ts` implementing `TrackerAdapter` |
 | 2 | Register it | `adapters` record in `src/lib/tracker-platforms/index.ts` |
 | 3 | Declare the platform | `VALID_PLATFORM_TYPES` and `DEFAULT_API_PATHS` in `src/data/platform-types.ts` |
-| 4 | Credential UI | a branch in `src/components/AddTrackerDialog.tsx` **and** `src/components/TrackerSettingsSheet.tsx` |
-| 5 | Credential size cap | `LARGE_TOKEN_PLATFORMS` in `src/lib/limits.ts`, if credentials are a JSON blob |
+| 4 | Credential UI | a `CREDENTIAL_FORMS` row in `src/lib/credential-forms.ts` |
+| 5 | Credential size cap | add the platform to `LARGE_TOKEN_PLATFORMS` in `src/lib/limits.ts` when its credential can exceed 500 characters |
 
-Steps 4 and 5 are the ones people miss. If your platform authenticates with
-anything other than a single API key (session cookies, a username/password
-pair, a JSON blob), the "API Token" textbox is the wrong input, and
-`TRACKER_TOKEN_MAX` (500 characters) will reject a real cookie header at the
-API boundary before the adapter ever runs. Add the platform to
-`LARGE_TOKEN_PLATFORMS` and it gets the 5000-character cap in all three
-routes at once.
+Step 4 is the one tsc enforces: a platform with no `CREDENTIAL_FORMS` row fails
+the build. Pick the `kind` that matches the credential. If your platform
+authenticates with anything other than a single API key (session cookies, a
+username/password pair, a JSON blob), add the platform to
+`LARGE_TOKEN_PLATFORMS` in `src/lib/limits.ts`. Otherwise `TRACKER_TOKEN_MAX`
+(500 characters) will reject a real cookie header at the API boundary before
+the adapter ever runs. A listed platform gets the 5000-character cap in all
+three routes at once.
+
+The pull request also needs a redacted sample of the tracker's response, which becomes your
+test fixture and the example on the platform's page. [Sharing a Response Sample](tracker-responses.md#sharing-a-response-sample)
+covers what to scrub and how to capture it.
 
 ### Use the shared fetch helper
 
@@ -837,12 +724,19 @@ parts that vary per tracker as options:
 
 - `label` is the tracker name used in error messages
 - `sessionExpiredMessage` is thrown when the server bounces you to login
-- `userAgent` carries the user's copied browser UA; omit it if the session came
-  from your own login request rather than a browser
+- `userAgent` carries the user's copied browser UA, sent with browser navigation
+  headers; omit it if the session came from your own login request rather than a
+  browser, and the app's User-Agent goes out instead
 - `followRedirects` should be set when a redirect can be routine rather than a
   session expiry, and give it the pattern that identifies the login page
 
-Only write your own fetch if neither helper fits. If you do, you must still
+A tracker with no API key at all needs a login. Send its form requests through
+`loginRequest` (`src/lib/tracker-platforms/helpers/login-session.ts`), which
+reads Set-Cookie and Location without following the redirect, on either
+transport, and wrap the work in `withLoginSession`, which caches the session per
+credential set and logs in again once when the work throws `SessionExpiredError`.
+
+Only write your own fetch if none of these fits. If you do, you must still
 honour `options.proxyAgent` yourself, or fail loudly when one is set. Silently
 ignoring it sends a user's tracker traffic straight out of their real IP when
 they configured a tunnel to prevent exactly that.
@@ -856,7 +750,7 @@ and produces the error wording users already see on the other adapters.
 
 If one of those fields is a pasted `Cookie` header, run it through
 `validateCookieHeader` as well. It strips a leading `Cookie:` prefix, and catches the
-two mistakes that actually reach us: pasting a lone cookie *name* instead of the
+two mistakes that come up in practice: pasting a lone cookie *name* instead of the
 header value, and a value the browser truncated mid-copy into a non-ASCII
 ellipsis.
 
@@ -868,7 +762,7 @@ number instead of "unknown". `seedingCount`, `leechingCount`, `seedbonus`,
 `requiredRatio`, `warned`, `hitAndRuns` and `freeleechTokens` are all
 nullable for this reason.
 
-## 9. Common Mistakes
+## 7. Common Mistakes
 
 ### Forgetting to add to the barrel file
 

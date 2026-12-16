@@ -296,7 +296,7 @@ Full walkthrough, including running against an external database: **[Lost Master
 
 Full documentation is available at **[rednato25.github.io/tracker-tracker](https://rednato25.github.io/tracker-tracker/)**.
 
-Covers installation, tracker setup, the tracker registry, tracker-specific class and rule notes, features (proxies, TOTP, backups, download clients, notifications), and troubleshooting.
+Covers installation, tracker setup, the tracker registry, features (proxies, TOTP, backups, download clients, notifications), and troubleshooting.
 
 ## Contributing
 

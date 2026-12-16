@@ -1,6 +1,6 @@
 ---
 title: Webhooks
-description: Get alerts in Discord or Telegram when your ratio drops, a tracker goes down, or you hit a milestone.
+description: Get alerts in Discord, Telegram, or ntfy when your ratio drops, a tracker goes down, or you hit a milestone.
 ---
 
 # Webhooks
@@ -12,10 +12,10 @@ Tracker Tracker sends you alerts when things change on your trackers: ratio drop
 | Platform | Status    |
 | -------- | --------- |
 | Discord  | Supported |
+| Telegram | Supported |
+| ntfy     | Supported |
 | Slack    | Planned   |
-| Telegram | Planned   |
 | Gotify   | Planned   |
-| ntfy     | Planned   |
 
 ## Setting Up Discord
 
@@ -114,6 +114,12 @@ Set up as many targets as you need:
 - **One channel per tracker**: scope each target to a single tracker
 - **Urgent vs. routine**: ratio danger and outages in one channel, rank changes and anniversaries in another
 - **Private vs. shared**: disable "Include tracker name" on public channels
+
+## Scheduled Digest and Quiet Hours
+
+In **Settings → Notifications**, you can enable a scheduled digest that sends one summary of open items. Choose the time, timezone, destinations, and whether to send an all-clear summary when there is nothing to report. Instant alerts keep working alongside it.
+
+Quiet hours hold notifications for the next summary; items resolved before then are left out. **Let hit-and-run and tracker-down events bypass quiet hours** is the only bypass, and it is off unless you turn it on.
 
 ## Privacy
 
